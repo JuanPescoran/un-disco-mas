@@ -13,9 +13,9 @@
     "noFallthroughCasesInSwitch": true,
     "resolveJsonModule": true,
     "allowImportingTsExtensions": false,
-    "types": ["vite/client"],
+    "types": ["vite/client", "node"],
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "pruebas", "vite.config.ts"]
+  "include": ["src", "pruebas", "vite.config.ts", "complemento-publicacion.ts"]
 }
