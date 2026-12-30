@@ -25,7 +25,10 @@
 - **Qué:** se sugiere el disco común más chico que suba de 2 % a 10 % al ponerlo en los dos lados. **Por qué:** es concreto y se puede comprar. **Descartado:** decir solo que no hay salto.
 
 ## Fallos seguidos
-- **Qué:** cuentan las últimas sesiones seguidas con fallo en la carga actual. Con el tercero se baja; si no hay carga menor, decide el entrenador. **Por qué:** cambiar de carga empieza de nuevo.
+- **Qué:** cuentan las últimas sesiones seguidas con fallo y con la misma carga, series y rango que el plan; un día con dolor se salta, porque el fallo puede venir del dolor. Con el tercero se baja; si no hay carga menor, decide el entrenador. **Por qué:** cambiar de carga empieza de nuevo.
+
+## Vuelta de una pausa
+- **Qué:** de 8 a 14 días se parte de la última carga hecha si fue menor que la del plan. **Por qué:** volver de una pausa no puede pedir más de lo último que se levantó. **Descartado:** dejarlo al entrenador, como sugería la revisión: la carga menor ya es prudente y él igual la aprueba.
 
 ## Aprobar
 - **Qué:** `aprobar` y `corregir` reciben la propuesta que se mostró y la recalculan. **Por qué:** no aprobar algo que ya cambió. **Descartado:** aceptar la propuesta tal como llega.

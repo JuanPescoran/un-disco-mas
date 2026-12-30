@@ -30,10 +30,10 @@ Con 20 kg, el mismo salto de 2,5 kg es 12,5 %: no sube, suma repeticiones y dice
 |---|---|
 | Dolor | Decide el entrenador, con aviso de parar y consultar a un profesional de salud |
 | Más de 14 días sin entrenar | Decide el entrenador |
-| De 8 a 14 días | Repetir |
+| De 8 a 14 días | Repetir; si lo último que se hizo pesaba menos que el plan, se vuelve desde ahí |
 | El plan cambió o no hay sesiones | Repetir la carga del plan |
 | Se hizo una carga distinta de la pedida | Decide el entrenador |
-| Alguna serie bajo el mínimo, o series de menos | Repetir; al tercer fallo seguido, bajar 10 % redondeando hacia abajo (60 → 54 → 52,5 kg) |
+| Alguna serie bajo el mínimo, o series de menos | Repetir; al tercer fallo seguido, bajar 10 % redondeando hacia abajo (60 → 54 → 52,5 kg). La cuenta empieza de nuevo si cambian la carga, las series o el rango; un día con dolor no cuenta |
 | Dentro del rango | Sumar una repetición |
 | Todas al máximo | Subir, o sumar repeticiones si no hay un salto de 2 % a 10 % |
 

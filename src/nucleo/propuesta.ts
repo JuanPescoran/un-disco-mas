@@ -13,7 +13,7 @@ const DISENO = 'decisión de diseño'
 const REGLAS = {
   dolor: { id: 'dolor', texto: 'Con dolor no se propone carga.', origen: DISENO },
   ausenciaLarga: { id: 'ausencia-larga', texto: 'Si pasaron demasiados días, decide el entrenador.', origen: DISENO },
-  ausenciaCorta: { id: 'ausencia-corta', texto: 'Tras una pausa corta se repite la carga, sin castigo.', origen: DISENO },
+  ausenciaCorta: { id: 'ausencia-corta', texto: 'Tras una pausa corta se repite, sin castigo, desde lo último que se hizo si fue menos que el plan.', origen: DISENO },
   sinSesiones: { id: 'sin-sesiones', texto: 'Sin sesiones con el plan actual, se hace la carga del plan.', origen: DISENO },
   otraCarga: { id: 'otra-carga', texto: 'Si se hizo una carga distinta de la pedida, decide el entrenador.', origen: DISENO },
   subir: {
@@ -125,7 +125,14 @@ export function proponer(
     return decide(REGLAS.ausenciaLarga, `Pasaron ${dias} días desde la última sesión.`)
   }
   if (dias >= u.diasParaRepetir) {
-    return proponerCarga('REPETIR', e.cargaActual, REGLAS.ausenciaCorta, `Pasaron ${dias} días: se repite ${actual}.`)
+    if (ultima.carga >= e.cargaActual) {
+      return proponerCarga('REPETIR', e.cargaActual, REGLAS.ausenciaCorta, `Pasaron ${dias} días: se repite ${actual}.`)
+    }
+    const hecha = cargasPosibles(e.barra, e.discos).filter((c) => c <= ultima.carga).at(-1)
+    const ultimaHecha = `Pasaron ${dias} días y lo último que se hizo fueron ${num(ultima.carga)} kg`
+    return hecha === undefined
+      ? decide(REGLAS.ausenciaCorta, `${ultimaHecha}, que no se puede armar con esa barra.`)
+      : proponerCarga('REPETIR', hecha, REGLAS.ausenciaCorta, `${ultimaHecha}: se vuelve con ${num(hecha)} kg.`)
   }
   if (!mismoPedido(ultima, e)) {
     return proponerCarga('REPETIR', e.cargaActual, REGLAS.sinSesiones,
