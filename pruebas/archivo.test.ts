@@ -50,6 +50,19 @@ describe('decisiones', () => {
     expect(() => aprobar(b, proponerEnPlan(b, 'sentadilla', hoy), hoy)).toThrow('corregir')
   })
 
+  it('no aprueba una carga distinta de la que se mostró', () => {
+    const a = listo()
+    const vista = { ...proponerEnPlan(a, 'sentadilla', hoy), carga: 70 }
+    expect(() => aprobar(a, vista, hoy)).toThrow('cambió')
+  })
+
+  it('corregir la sesión deja la propuesta por revisar otra vez', () => {
+    const a = listo()
+    const b = corregir(a, proponerEnPlan(a, 'sentadilla', hoy), hoy, 60, 'x')
+    expect(decisionVigente(b, 'sentadilla')).not.toBeNull()
+    expect(decisionVigente(con(b, '2026-03-09', [8, 8, 7]), 'sentadilla')).toBeNull()
+  })
+
   it('sin propuesta lo dice', () => {
     expect(() => aprobar(listo(), null as never, hoy)).toThrow('propuesta')
     expect(() => corregir(listo(), null as never, hoy, 60, 'x')).toThrow('propuesta')

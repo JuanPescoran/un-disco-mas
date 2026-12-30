@@ -69,6 +69,12 @@ describe('proponer', () => {
     expect(p.motivo).toContain('54 kg')
   })
 
+  it('baja a un 90 % exacto cuando se puede armar', () => {
+    const e = ejercicio({ discos: [{ peso: 20, pares: 1 }, { peso: 17, pares: 1 }] })
+    const h = historial(e, [['2026-03-01', [5]], ['2026-03-04', [5]], ['2026-03-09', [5]]])
+    expect(proponer(e, h, hoy)).toMatchObject({ accion: 'BAJAR', carga: 54 })
+  })
+
   it('un acierto corta la racha de fallos', () => {
     const e = ejercicio()
     const h = historial(e, [['2026-03-01', [5, 5, 5]], ['2026-03-04', [7, 7, 7]], ['2026-03-09', [5, 5, 5]]])

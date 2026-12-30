@@ -18,6 +18,10 @@ describe('discos', () => {
     expect(armar(80, 20, [{ peso: 20, pares: 2 }, { peso: 15, pares: 2 }])).toEqual([15, 15])
   })
 
+  it('prefiere un disco antes que dos que suman lo mismo', () => {
+    expect(armar(40, 20, [{ peso: 10, pares: 1 }, { peso: 5, pares: 2 }])).toEqual([10])
+  })
+
   it('explica cómo corregir una carga que no se arma', () => {
     expect(() => armar(21, 20, juego)).toThrow('usa 20 kg o 22,5 kg')
     expect(() => armar(19, 20, juego)).toThrow('usa 20 kg')
