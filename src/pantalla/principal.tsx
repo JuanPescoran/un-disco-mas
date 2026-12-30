@@ -20,7 +20,7 @@ type Vista = 'entrenador' | 'alumno'
 function Logo() {
   return (
     <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
-      <path fillRule="evenodd" d="M32 2a30 30 0 1 1 0 60 30 30 0 0 1 0-60Zm-5 13v12H15v10h12v12h10V37h12V27H37V15Z" />
+      <path fillRule="evenodd" d="M32 1a31 31 0 1 1 0 62 31 31 0 0 1 0-62Zm0 6a25 25 0 1 0 0 50 25 25 0 0 0 0-50Zm0 3a22 22 0 1 1 0 44 22 22 0 0 1 0-44Zm-5 7v10H17v10h10v10h10V37h10V27H37V17Z" />
     </svg>
   )
 }
@@ -120,7 +120,7 @@ function Aplicacion({ inicial }: { inicial: Archivo }) {
         </div>
       </header>
       <main>
-        <div className="escenario">
+        <div className={`escenario ${vista}`}>
           <h1>{vista === 'entrenador' ? '¿Cuánto le pongo hoy?' : 'Hoy te toca esto'}</h1>
           {ejercicio ? (
             <>
@@ -143,7 +143,9 @@ function Aplicacion({ inicial }: { inicial: Archivo }) {
           {ejercicios.length > 0 && (
             <nav aria-label="Ejercicios">
               {ejercicios.map((e) => {
-                const listo = decisionVigente(archivo, e.id) !== null
+                const listo = vista === 'entrenador'
+                  ? decisionVigente(archivo, e.id) !== null
+                  : archivo.sesiones.some((s) => s.ejercicioId === e.id && s.fecha === hoy)
                 return (
                   <button type="button" key={e.id} aria-current={e.id === ejercicio?.id ? 'true' : undefined}
                     onClick={(ev) => {
@@ -151,7 +153,7 @@ function Aplicacion({ inicial }: { inicial: Archivo }) {
                       setAviso('')
                       ev.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })
                     }}>
-                    {e.nombre}{listo && <span aria-label="decidido"> ✓</span>}
+                    {e.nombre}{listo && <span aria-label={vista === 'entrenador' ? 'decidido' : 'anotado hoy'}> ✓</span>}
                   </button>
                 )
               })}
@@ -166,7 +168,7 @@ function Aplicacion({ inicial }: { inicial: Archivo }) {
           ) : (
             <Alumno key={`${archivo.plan.id}-${ejercicio.id}-${hoy}`} archivo={archivo} ejercicio={ejercicio} hoy={hoy} cambiar={cambiar} />
           ))}
-          {ejercicio && vista === 'entrenador' && propuesta && <Porque propuesta={propuesta} />}
+          {ejercicio && vista === 'entrenador' && propuesta && !decision && <Porque propuesta={propuesta} />}
           {ejercicio && <Historial archivo={archivo} ejercicio={ejercicio} />}
           {vista === 'entrenador' && (
             <details open={ejercicios.length === 0}>

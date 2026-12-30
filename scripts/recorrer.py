@@ -1,0 +1,145 @@
+"""Recorre lo principal de la versión compilada en celular y computadora.
+
+Uso: npm run compilar, y luego python scripts/recorrer.py [carpeta de capturas]
+Necesita Python con playwright y su Chromium; por eso no corre en CI.
+"""
+import functools
+import http.server
+import json
+import pathlib
+import shutil
+import sys
+import tempfile
+import threading
+
+from playwright.sync_api import expect, sync_playwright
+
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+
+
+class Silencio(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
+                      '.js': 'text/javascript', '.webmanifest': 'application/manifest+json'}
+
+    def log_message(self, *args):
+        pass
+
+
+def quieta(pagina):
+    pagina.wait_for_selector('canvas[data-quieto="true"]', timeout=60000)
+
+
+def recorrer(navegador, base, ancho, alto, capturas):
+    contexto = navegador.new_context(viewport={'width': ancho, 'height': alto}, locale='es-PE',
+                                     has_touch=ancho < 900, is_mobile=ancho < 900, accept_downloads=True)
+    pagina = contexto.new_page()
+    consola, fuera = [], []
+    pagina.on('console', lambda m: m.type in ('error', 'warning') and 'GPU stall' not in m.text and consola.append(m.text))
+    pagina.on('pageerror', lambda e: consola.append(str(e)))
+    pagina.on('request', lambda r: not r.url.startswith((base, 'data:', 'blob:')) and fuera.append(r.url))
+    pagina.goto(base)
+    quieta(pagina)
+
+    def sin_desborde(donde):
+        sobra = pagina.evaluate('document.documentElement.scrollWidth - innerWidth')
+        assert sobra <= 0, f'{ancho}: desborda {sobra} px en {donde}'
+
+    def foto(nombre):
+        if capturas:
+            pagina.screenshot(path=str(capturas / f'{nombre}-{ancho}.png'))
+
+    sin_desborde('entrenador')
+    foto('entrenador')
+    aprobar = pagina.get_by_role('button', name='Aprobar 62,5 kg')
+    expect(aprobar).to_be_in_viewport()
+    pagina.get_by_role('button', name='Sentadilla: 60 kg').click()
+    quieta(pagina)
+    foto('separada')
+    pagina.get_by_role('button', name='Sentadilla: 60 kg').click()
+    aprobar.focus()
+    pagina.keyboard.press('Enter')
+    expect(pagina.get_by_role('status')).to_contain_text('Aprobada: 62,5 kg')
+    pagina.wait_for_timeout(250)
+    foto('entrando')
+    quieta(pagina)
+    foto('aprobada')
+
+    pagina.get_by_role('button', name='Corregir').click()
+    pagina.get_by_role('button', name='Guardar mi carga').click()
+    expect(pagina.get_by_role('dialog').get_by_role('alert')).to_contain_text('motivo')
+    pagina.get_by_label('Motivo').fill('<img src=x onerror=alert(1)>')
+    pagina.get_by_role('button', name='Guardar mi carga').click()
+    assert pagina.locator('main img').count() == 0, 'el texto de la persona se pintó como HTML'
+
+    pagina.get_by_role('button', name='Alumno').click()
+    sin_desborde('alumno')
+    quieta(pagina)
+    foto('alumno-inicio')
+    ultimo = pagina.get_by_role('button', name='9', exact=True).bounding_box()
+    barra_de_abajo = pagina.locator('.acciones').bounding_box()
+    assert ancho >= 900 or ultimo['y'] + ultimo['height'] <= barra_de_abajo['y'] + 8, 'los números quedan tapados'
+    for serie in (1, 2, 3):
+        pagina.get_by_role('button', name='8', exact=True).click()
+        anotar = pagina.get_by_role('button', name=f'Anotar serie {serie}: 8')
+        expect(anotar).to_be_in_viewport()
+        if serie == 2:
+            foto('alumno')
+        anotar.click()
+    expect(pagina.get_by_role('status')).to_contain_text('8-8-8')
+
+    pagina.get_by_role('button', name='Remo con barra').click()
+    pagina.get_by_role('button', name='Entrenador').click()
+    expect(pagina.get_by_role('alert').first).to_contain_text('profesional de salud')
+    sin_desborde('dolor')
+    foto('dolor')
+
+    with pagina.expect_download() as bajada:
+        pagina.get_by_role('button', name='Exportar archivo').click()
+    exportado = json.loads(pathlib.Path(bajada.value.path()).read_text(encoding='utf-8'))
+    assert exportado['formato'] == 'un-disco-mas'
+    selector = pagina.locator('input[type=file]')
+    selector.set_input_files({'name': 'malo.json', 'mimeType': 'application/json', 'buffer': b'{'})
+    expect(pagina.get_by_role('alert').filter(has_text='JSON')).to_be_visible()
+
+    pagina.on('dialog', lambda d: d.accept())
+    pagina.get_by_role('button', name='Empezar mi plan').click()
+    expect(pagina.get_by_text('La barra está vacía')).to_be_visible()
+    pagina.get_by_label('Ejercicio', exact=True).fill('Sentadilla frontal')
+    pagina.get_by_role('button', name='Agregar ejercicio').click()
+    expect(pagina.get_by_role('status')).to_contain_text('Plan guardado')
+    sin_desborde('plan')
+    foto('plan')
+
+    pagina.evaluate('navigator.serviceWorker.ready')
+    pagina.wait_for_function('navigator.serviceWorker.controller !== null')
+    contexto.set_offline(True)
+    pagina.reload()
+    quieta(pagina)
+    expect(pagina.get_by_role('button', name='Sentadilla frontal', exact=True)).to_be_visible()
+
+    assert not consola, f'consola: {consola}'
+    assert not fuera, f'llamadas fuera: {fuera}'
+    contexto.close()
+    print(f'{ancho}x{alto}: bien, también sin conexión')
+
+
+def main():
+    capturas = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else None
+    if capturas:
+        capturas.mkdir(parents=True, exist_ok=True)
+    assert (RAIZ / 'dist' / 'index.html').exists(), 'falta dist; corre npm run compilar'
+    with tempfile.TemporaryDirectory() as carpeta:
+        shutil.copytree(RAIZ / 'dist', pathlib.Path(carpeta) / 'un-disco-mas')
+        servidor = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silencio, directory=carpeta))
+        threading.Thread(target=servidor.serve_forever, daemon=True).start()
+        base = f'http://127.0.0.1:{servidor.server_port}/un-disco-mas/'
+        with sync_playwright() as p:
+            navegador = p.chromium.launch(args=['--enable-unsafe-swiftshader'])
+            recorrer(navegador, base, 360, 640, capturas)
+            recorrer(navegador, base, 1280, 800, capturas)
+            navegador.close()
+        servidor.shutdown()
+
+
+if __name__ == '__main__':
+    main()

@@ -56,6 +56,25 @@ function concreto(base: string, semilla: number): THREE.CanvasTexture {
   return textura
 }
 
+function luzDeVentana(): THREE.CanvasTexture {
+  return lienzoTextura(512, 340, (c) => {
+    c.filter = 'blur(7px)'
+    c.fillStyle = 'rgba(255,232,190,.2)'
+    for (let columna = 0; columna < 3; columna++) {
+      for (let fila = 0; fila < 2; fila++) {
+        const x = 40 + columna * 118 + fila * 52
+        const y = 30 + fila * 138
+        c.beginPath()
+        c.moveTo(x, y)
+        c.lineTo(x + 100, y + 14)
+        c.lineTo(x + 146, y + 134)
+        c.lineTo(x + 46, y + 120)
+        c.fill()
+      }
+    }
+  })
+}
+
 function torno(puntos: [number, number][]): THREE.BufferGeometry {
   const g = new THREE.LatheGeometry(puntos.map(([r, y]) => new THREE.Vector2(r, y)), 72).toNonIndexed()
   g.computeVertexNormals()
@@ -100,9 +119,20 @@ function disco(peso: number): THREE.Group {
   return grupo
 }
 
+function halo(peso: number): THREE.Mesh {
+  const aro = new THREE.Mesh(
+    new THREE.TorusGeometry(aspecto(peso).radio + 0.028, 0.009, 10, 64),
+    new THREE.MeshBasicMaterial({ color: '#1257e0', toneMapped: false }),
+  )
+  aro.rotation.y = Math.PI / 2
+  aro.name = 'halo'
+  return aro
+}
+
 function transparentar(grupo: THREE.Group, fantasma: boolean): void {
   grupo.traverse((o) => {
-    if (!(o instanceof THREE.Mesh)) return
+    if (o.name === 'halo') o.visible = fantasma
+    if (!(o instanceof THREE.Mesh) || o.name === 'halo') return
     const m = o.material as THREE.MeshStandardMaterial
     o.castShadow = !fantasma
     m.transparent = fantasma || m.map !== null
@@ -151,7 +181,29 @@ export function crearBarra(lienzo: HTMLCanvasElement) {
   const muro = new THREE.Mesh(new THREE.PlaneGeometry(14, 6), new THREE.MeshStandardMaterial({ map: concreto('#cfccc5', 29), roughness: 1 }))
   muro.position.set(0, 3, -1.25)
   muro.receiveShadow = true
-  mundo.add(piso, muro)
+  const zocalo = new THREE.Mesh(new THREE.BoxGeometry(14, 0.09, 0.03), new THREE.MeshStandardMaterial({ color: '#7f7b74', roughness: 0.8 }))
+  zocalo.position.set(0, 0.045, -1.235)
+  zocalo.receiveShadow = true
+  const ventana = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.6, 1.7),
+    new THREE.MeshBasicMaterial({ map: luzDeVentana(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
+  )
+  ventana.position.set(-0.35, 1.25, -1.235)
+  mundo.add(piso, muro, zocalo, ventana)
+
+  const mancha = lienzoTextura(128, 128, (c) => {
+    const g = c.createRadialGradient(64, 64, 6, 64, 64, 64)
+    g.addColorStop(0, 'rgba(35,28,20,.55)')
+    g.addColorStop(1, 'rgba(35,28,20,0)')
+    c.fillStyle = g
+    c.fillRect(0, 0, 128, 128)
+  })
+  const apoyar = (x: number, z: number, ancho: number, fondo: number) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(ancho, fondo), new THREE.MeshBasicMaterial({ map: mancha, transparent: true, depthWrite: false }))
+    m.rotation.x = -Math.PI / 2
+    m.position.set(x, 0.003, z)
+    mundo.add(m)
+  }
 
   const acero = new THREE.MeshStandardMaterial({ color: '#d5d8dd', roughness: 0.28, metalness: 0.8 })
   const pintura = new THREE.MeshStandardMaterial({ color: '#2a2e34', roughness: 0.55, metalness: 0.35 })
@@ -162,12 +214,12 @@ export function crearBarra(lienzo: HTMLCanvasElement) {
     mundo.add(m)
   }
   for (const x of [-0.42, 0.42]) {
-    caja(0.075, 1.5, 0.075, x, 0.75, -0.12)
+    caja(0.075, 1.02, 0.075, x, 0.51, -0.12)
     caja(0.075, 0.03, 0.17, x, EJE_Y - 0.038, -0.03)
     caja(0.075, 0.07, 0.025, x, EJE_Y - 0.02, 0.06)
     caja(0.12, 0.035, 0.6, x, 0.017, 0)
   }
-  for (const [peso, x, z, giro] of [[25, -1.15, -1.1, 0.16], [15, -0.72, -1.12, 0.14], [10, 1.55, -1.12, 0.15]] as const) {
+  for (const [peso, x, z, giro] of [[25, -1.15, -1.1, 0.16], [15, -0.72, -1.12, 0.14], [10, -1.55, -1.12, 0.15]] as const) {
     const d = disco(peso)
     d.rotation.set(0, -Math.PI / 2, 0)
     const apoyo = new THREE.Group()
@@ -176,7 +228,9 @@ export function crearBarra(lienzo: HTMLCanvasElement) {
     apoyo.rotation.x = -giro
     apoyo.position.set(x, 0, z + 0.02)
     mundo.add(apoyo)
+    apoyar(x, z + 0.06, aspecto(peso).radio * 2.4, 0.36)
   }
+  for (const x of [-0.42, 0.42]) apoyar(x, 0, 0.32, 0.85)
 
   const barra = new THREE.Group()
   barra.position.y = EJE_Y
@@ -232,6 +286,9 @@ export function crearBarra(lienzo: HTMLCanvasElement) {
       let pieza = piezas.get(clave)
       if (!pieza) {
         const grupo = disco(peso)
+        const aro = halo(peso)
+        aro.visible = false
+        grupo.add(aro)
         grupo.scale.x = escala
         grupo.position.x = primera || fantasma ? meta : INICIO + LARGO + 0.55
         const otro = grupo.clone()
@@ -294,10 +351,10 @@ export function crearBarra(lienzo: HTMLCanvasElement) {
   function encuadrar(): void {
     const ancho = camara.aspect
     const angulo = THREE.MathUtils.degToRad(46 - 26 * giro)
-    const lejos = (2.55 + 0.25 * giro) * Math.max(1, 1.35 / ancho)
-    const centro = new THREE.Vector3(0.5 + 0.34 * giro, 0.76, 0)
-    camara.position.set(centro.x + Math.sin(angulo) * lejos, centro.y + lejos * 0.24, Math.cos(angulo) * lejos)
-    camara.lookAt(centro.x, centro.y + 0.04, 0)
+    const lejos = (2.3 + 0.35 * giro) * Math.max(1, 1.3 / ancho)
+    const centro = new THREE.Vector3(0.48 + 0.36 * giro, 0.74, 0)
+    camara.position.set(centro.x + Math.sin(angulo) * lejos, centro.y + lejos * 0.27, Math.cos(angulo) * lejos)
+    camara.lookAt(centro.x, centro.y + 0.07, 0)
   }
 
   function dibujar(ahora: number): void {
