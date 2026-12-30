@@ -34,7 +34,7 @@ describe('decisiones', () => {
   it('al corregir pide motivo, exige una carga armable y agrega al historial', () => {
     const a = listo()
     const p = proponerEnPlan(a, 'sentadilla', hoy)
-    expect(() => corregir(a, p, hoy, 60, ' ')).toThrow('motivo')
+    expect(() => corregir(a, p, hoy, 60, ' ')).toThrow('Motivo')
     expect(() => corregir(a, p, hoy, 61, 'x')).toThrow('no se puede armar')
     const b = corregir(a, p, hoy, 60, 'Durmió poco')
     const c = corregir(b, proponerEnPlan(b, 'sentadilla', hoy), hoy, 62.5, 'Se ve bien')
@@ -47,7 +47,7 @@ describe('decisiones', () => {
     const p = proponerEnPlan(a, 'sentadilla', hoy)
     expect(() => aprobar(a, p, '2026-03-30')).toThrow('cambió')
     const b = con(plan(), '2026-03-09', [8, 8, 8], true)
-    expect(() => aprobar(b, proponerEnPlan(b, 'sentadilla', hoy), hoy)).toThrow('corregir')
+    expect(() => aprobar(b, proponerEnPlan(b, 'sentadilla', hoy), hoy)).toThrow('Corregir')
   })
 
   it('no aprueba una carga distinta de la que se mostró', () => {
@@ -64,8 +64,8 @@ describe('decisiones', () => {
   })
 
   it('sin propuesta lo dice', () => {
-    expect(() => aprobar(listo(), null as never, hoy)).toThrow('propuesta')
-    expect(() => corregir(listo(), null as never, hoy, 60, 'x')).toThrow('propuesta')
+    expect(() => aprobar(listo(), null as never, hoy)).toThrow('Propuesta')
+    expect(() => corregir(listo(), null as never, hoy, 60, 'x')).toThrow('Propuesta')
   })
 
   it('una sesión nueva vuelve a dejar la propuesta por revisar', () => {
@@ -166,7 +166,7 @@ describe('archivos', () => {
   })
 
   it('pide saber de quién viene', () => {
-    expect(() => juntar(plan(), plan(), undefined as never, hoy)).toThrow('origen')
+    expect(() => juntar(plan(), plan(), undefined as never, hoy)).toThrow('Quién envía')
   })
 
   it('una corrección del alumno reemplaza a la anterior', () => {
@@ -188,14 +188,14 @@ describe('archivos', () => {
       cambio(a)
       return () => leerArchivo(JSON.stringify(a))
     }
-    expect(() => leerArchivo('{')).toThrow('JSON')
-    expect(() => leerArchivo('null')).toThrow('formato')
+    expect(() => leerArchivo('{')).toThrow('dañado')
+    expect(() => leerArchivo('null')).toThrow('no es un archivo')
     expect(malo((a) => (a.version = 2))).toThrow('versión 1')
-    expect(malo((a) => (a.extra = 1))).toThrow('archivo.extra')
-    expect(malo((a) => delete a.plan.umbrales)).toThrow('plan.umbrales')
-    expect(malo((a) => (a.sesiones[0].dolor = 'no'))).toThrow('sesiones[0].dolor')
+    expect(malo((a) => (a.extra = 1))).toThrow('«extra»')
+    expect(malo((a) => delete a.plan.umbrales)).toThrow('Plan, días de pausa')
+    expect(malo((a) => (a.sesiones[0].dolor = 'no'))).toThrow('Sesión 1, dolor')
     expect(malo((a) => a.plan.ejercicios.push(a.plan.ejercicios[0]))).toThrow('repetido')
-    expect(malo((a) => (a.plan.ejercicios[0].discos[0].color = 'rojo'))).toThrow('discos[0].color')
+    expect(malo((a) => (a.plan.ejercicios[0].discos[0].color = 'rojo'))).toThrow('disco 1: trae un dato que la aplicación no conoce («color»)')
   })
 
   it('no junta planes distintos', () => {

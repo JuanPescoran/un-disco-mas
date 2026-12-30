@@ -28,9 +28,9 @@ describe('discos', () => {
   })
 
   it('rechaza barra y discos malos', () => {
-    expect(() => cargasPosibles(Number.NaN, [])).toThrow('barra')
-    expect(() => cargasPosibles(20, [{ peso: -5, pares: 1 }])).toThrow('discos[0].peso')
-    expect(() => cargasPosibles(20, [{ peso: 5, pares: 0.5 }])).toThrow('discos[0].pares')
+    expect(() => cargasPosibles(Number.NaN, [])).toThrow('Peso de la barra')
+    expect(() => cargasPosibles(20, [{ peso: -5, pares: 1 }])).toThrow('Disco 1, peso')
+    expect(() => cargasPosibles(20, [{ peso: 5, pares: 0.5 }])).toThrow('Disco 1, pares')
     expect(() => cargasPosibles(20, [{ peso: 1.001, pares: 1 }])).toThrow('0.005')
     expect(() => cargasPosibles(20, [{ peso: 5, pares: 1 }, { peso: 5, pares: 1 }])).toThrow('repetido')
   })

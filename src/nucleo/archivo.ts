@@ -18,7 +18,7 @@ function plan(v: unknown): Plan {
   const ids = new Set<string>()
   validar.lista(o.ejercicios, 'plan.ejercicios', 50).forEach((e, i) => {
     const { id } = validar.ejercicio(e, `plan.ejercicios[${i}]`)
-    if (ids.has(id)) fallar(`plan.ejercicios[${i}].id`, `«${id}» está repetido; usa un id distinto`)
+    if (ids.has(id)) fallar(`plan.ejercicios[${i}].id`, `está repetido; cada ejercicio necesita el suyo`)
     ids.add(id)
   })
   return v as Plan
@@ -30,13 +30,13 @@ function decision(v: unknown, dato: string): Decision {
   validar.entero(o.numero, `${dato}.numero`, 1, validar.TOPE)
   validar.texto(o.ejercicioId, `${dato}.ejercicioId`, 80)
   validar.fecha(o.fecha, `${dato}.fecha`)
-  if (o.tipo !== 'APROBADA' && o.tipo !== 'CORREGIDA') fallar(`${dato}.tipo`, 'debe ser APROBADA o CORREGIDA')
+  if (o.tipo !== 'APROBADA' && o.tipo !== 'CORREGIDA') fallar(`${dato}.tipo`, 'no es un tipo de decisión que la aplicación conozca')
   if (typeof o.carga !== 'number' || !(o.carga > 0)) fallar(`${dato}.carga`, 'debe ser un número mayor que 0')
   if (o.tipo === 'CORREGIDA') validar.texto(o.motivoCorreccion, `${dato}.motivoCorreccion`, 500)
-  else if (o.motivoCorreccion !== null) fallar(`${dato}.motivoCorreccion`, 'debe ser null en una aprobación')
-  if (!ACCIONES.includes(o.accionPropuesta as string)) fallar(`${dato}.accionPropuesta`, `debe ser ${ACCIONES.join(', ')}`)
+  else if (o.motivoCorreccion !== null) fallar(`${dato}.motivoCorreccion`, 'una aprobación no lleva motivo de corrección')
+  if (!ACCIONES.includes(o.accionPropuesta as string)) fallar(`${dato}.accionPropuesta`, 'no es una acción que la aplicación conozca')
   if (o.cargaPropuesta !== null && !(typeof o.cargaPropuesta === 'number' && o.cargaPropuesta > 0)) {
-    fallar(`${dato}.cargaPropuesta`, 'debe ser un número mayor que 0 o null')
+    fallar(`${dato}.cargaPropuesta`, 'debe ser un número mayor que 0 o quedar vacía')
   }
   validar.texto(o.motivoPropuesta, `${dato}.motivoPropuesta`, 500)
   validar.texto(o.regla, `${dato}.regla`, 80)
@@ -87,7 +87,7 @@ export function leerArchivo(texto: string): Archivo {
   try {
     datos = JSON.parse(texto.replace(/^\uFEFF/, ''))
   } catch {
-    fallar('archivo', 'no se puede leer como JSON; pide que lo exporten otra vez')
+    fallar('archivo', 'está dañado o no es un archivo de datos; pide que lo exporten otra vez')
   }
   return revisarArchivo(datos)
 }
@@ -173,10 +173,10 @@ export function juntar(
   elegir?: 'propio' | 'recibido',
 ): Union {
   const [x, y] = [revisarArchivo(propio), revisarArchivo(recibido)]
-  if (de !== 'alumno' && de !== 'entrenador') fallar('origen', 'di quién envía el archivo: «alumno» o «entrenador»')
+  if (de !== 'alumno' && de !== 'entrenador') fallar('origen', 'di si el archivo es de tu alumno o de tu entrenador')
   validar.fecha(hoy, 'hoy')
   if (x.plan.id !== y.plan.id) {
-    fallar('plan.id', `son planes distintos («${x.plan.nombre}» y «${y.plan.nombre}»); importa el de este plan`)
+    fallar('plan', `son planes distintos («${x.plan.nombre}» y «${y.plan.nombre}»); importa el de este plan`)
   }
   const avisos: string[] = []
   const futuras = y.sesiones.filter((s) => s.fecha > hoy)

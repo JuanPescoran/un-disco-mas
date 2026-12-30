@@ -8,7 +8,7 @@ import * as validar from './validacion'
 
 function buscar(archivo: Archivo, ejercicioId: string): Ejercicio {
   return archivo.plan.ejercicios.find((e) => e.id === ejercicioId)
-    ?? fallar('ejercicioId', `«${ejercicioId}» no está en el plan`)
+    ?? fallar('ejercicioId', 'ya no está en el plan')
 }
 
 function base(archivo: Archivo, ejercicioId: string, hoy?: string): Decision['sesionBase'] {
@@ -66,10 +66,10 @@ function anotar(archivo: Archivo, vista: Propuesta, hoy: string, carga: number, 
 /** El entrenador aprueba la propuesta que vio. Devuelve un archivo nuevo; no modifica el anterior. */
 export function aprobar(archivo: Archivo, propuesta: Propuesta, hoy: string): Archivo {
   if (propuesta?.carga == null) {
-    fallar('propuesta', 'no trae carga; decide tú con «corregir», indicando carga y motivo')
+    fallar('propuesta', 'no trae carga; decide tú con «Corregir», indicando carga y motivo')
   }
   if (decisionVigente(archivo, propuesta.ejercicioId, hoy)) {
-    fallar('propuesta', 'ya está decidida; para cambiarla usa «corregir» con su motivo')
+    fallar('propuesta', 'ya está decidida; para cambiarla usa «Corregir» y di el motivo')
   }
   return anotar(archivo, propuesta, hoy, propuesta.carga, null)
 }

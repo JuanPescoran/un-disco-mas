@@ -37,7 +37,7 @@ describe('proponer', () => {
   })
 
   it('con otra carga o sin datos del registro, dice qué falta', () => {
-    expect(() => registrarSesion([], ejercicio(), undefined as never)).toThrow('registro')
+    expect(() => registrarSesion([], ejercicio(), undefined as never)).toThrow('Sesión')
   })
 
   it('no sube si el primer salto es de 11 %', () => {
@@ -98,7 +98,7 @@ describe('proponer', () => {
     const e = ejercicio()
     const p = proponer(e, una(e, [8, 8, 8]), '2026-03-12', { diasParaRepetir: 2, diasMaximos: 30 })
     expect(p.regla.id).toBe('ausencia-corta')
-    expect(() => proponer(e, [], hoy, { diasParaRepetir: 20, diasMaximos: 14 })).toThrow('diasParaRepetir')
+    expect(() => proponer(e, [], hoy, { diasParaRepetir: 20, diasMaximos: 14 })).toThrow('días para repetir')
   })
 
   it('con dolor nunca propone y avisa', () => {
@@ -121,10 +121,10 @@ describe('proponer', () => {
 
   it('rechaza datos malos diciendo cuál', () => {
     const e = ejercicio()
-    expect(() => proponer(e, [], '2026-02-30')).toThrow('hoy')
+    expect(() => proponer(e, [], '2026-02-30')).toThrow('Fecha de hoy')
     expect(() => proponer({ ...e, cargaActual: 61 }, [], hoy)).toThrow('no se puede armar')
-    expect(() => proponer({ ...e, repeticionesMaximas: 5 }, [], hoy)).toThrow('repeticionesMaximas')
-    expect(() => proponer(e, [{ ...una(e, [8])[0] as Sesion, repeticiones: [-1] }], hoy)).toThrow('repeticiones[0]')
+    expect(() => proponer({ ...e, repeticionesMaximas: 5 }, [], hoy)).toThrow('repeticiones máximas')
+    expect(() => proponer(e, [{ ...una(e, [8])[0] as Sesion, repeticiones: [-1] }], hoy)).toThrow('serie 1')
   })
 
   const casos = fc

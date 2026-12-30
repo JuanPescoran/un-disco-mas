@@ -16,7 +16,7 @@ export function juntarSesiones(a: readonly Sesion[], b: readonly Sesion[]): Sesi
     const clave = JSON.stringify([s.fecha, s.ejercicioId, s.version])
     const previa = porClave.get(clave)
     if (previa && canonica(previa) !== canonica(s)) {
-      fallar('sesiones', `hay dos versiones ${s.version} distintas de «${s.ejercicioId}» del ${s.fecha}; `
+      fallar('sesiones', `hay dos versiones ${s.version} distintas de un mismo ejercicio el ${s.fecha}; `
         + 'deja una sola o sube el número de versión de la correcta')
     }
     porClave.set(clave, s)

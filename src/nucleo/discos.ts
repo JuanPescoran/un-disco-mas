@@ -8,7 +8,7 @@ export interface Disco {
 export const PASO_GRAMOS = 5
 export const CARGA_MAXIMA = 1000
 
-/** Pasa kilos a gramos enteros, para que las sumas sean exactas. Rechaza lo que no sea múltiplo de 0,005 kg. */
+/** Pasa kilos a gramos enteros, para que las sumas sean exactas. Rechaza lo que no sea múltiplo de 0.005 kg. */
 export function gramos(kg: unknown, dato: string): number {
   if (typeof kg !== 'number' || !Number.isFinite(kg) || kg <= 0 || kg > CARGA_MAXIMA) {
     fallar(dato, `debe ser un número de kilos mayor que 0 y de ${num(CARGA_MAXIMA)} como máximo`)

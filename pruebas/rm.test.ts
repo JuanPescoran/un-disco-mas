@@ -23,9 +23,9 @@ describe('estimar1RM', () => {
   })
 
   it('rechaza datos sin sentido', () => {
-    expect(() => estimar1RM(100, 0)).toThrow('repeticiones')
-    expect(() => estimar1RM(100, 2.5)).toThrow('repeticiones')
-    expect(() => estimar1RM(-1, 5)).toThrow('carga')
-    expect(() => estimar1RM(Number.POSITIVE_INFINITY, 5)).toThrow('carga')
+    expect(() => estimar1RM(100, 0)).toThrow('Repeticiones')
+    expect(() => estimar1RM(100, 2.5)).toThrow('Repeticiones')
+    expect(() => estimar1RM(-1, 5)).toThrow('Carga')
+    expect(() => estimar1RM(Number.POSITIVE_INFINITY, 5)).toThrow('Carga')
   })
 })

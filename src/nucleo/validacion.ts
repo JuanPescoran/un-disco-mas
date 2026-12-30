@@ -3,9 +3,9 @@ import { fallar, num } from './errores'
 import type { Ejercicio, Pedido, Sesion, Umbrales } from './tipos'
 
 export function objeto<T extends string>(v: unknown, dato: string, claves: readonly T[]): Record<T, unknown> {
-  if (typeof v !== 'object' || v === null || Array.isArray(v)) fallar(dato, 'debe ser un objeto')
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) fallar(dato, 'no tiene la forma que se espera; pide que lo exporten otra vez')
   const sobra = Object.keys(v).find((k) => !(claves as readonly string[]).includes(k))
-  if (sobra !== undefined) fallar(`${dato}.${sobra}`, 'no es un dato conocido; bórralo')
+  if (sobra !== undefined) fallar(dato, `trae un dato que la aplicación no conoce («${sobra}»); bórralo`)
   const falta = claves.find((k) => !Object.hasOwn(v, k))
   if (falta) fallar(`${dato}.${falta}`, 'falta; agrégalo')
   return v as Record<T, unknown>
@@ -38,7 +38,7 @@ export function siguiente(n: number): number {
 }
 
 export function booleano(v: unknown, dato: string): boolean {
-  if (typeof v !== 'boolean') fallar(dato, 'debe ser true o false')
+  if (typeof v !== 'boolean') fallar(dato, 'debe ser sí o no (true o false)')
   return v
 }
 
@@ -99,7 +99,7 @@ export function umbrales(v: unknown, dato = 'umbrales'): Umbrales {
   const maximos = entero(o.diasMaximos, `${dato}.diasMaximos`, 1, 365)
   const repetir = entero(o.diasParaRepetir, `${dato}.diasParaRepetir`, 1, 365)
   if (repetir > maximos + 1) {
-    fallar(`${dato}.diasParaRepetir`, `no puede pasar de ${num(maximos + 1)}, que es diasMaximos + 1`)
+    fallar(`${dato}.diasParaRepetir`, `no puede pasar de ${num(maximos + 1)}, que es uno más que los días máximos`)
   }
   return v as Umbrales
 }
