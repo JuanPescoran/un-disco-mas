@@ -173,3 +173,17 @@ describe('conteo de fallos', () => {
     expect(proponer(e, con(ejercicio(cambio)), hoy)).toMatchObject({ accion: 'REPETIR', datos: { fallosSeguidos: 1 } })
   })
 })
+
+describe('dolor y fallos', () => {
+  const e = ejercicio()
+  const registrar = (h: Sesion[], fecha: string, repeticiones: number[], dolor = false) =>
+    registrarSesion(h, e, { fecha, carga: 60, repeticiones, dolor })
+
+  it('un día con dolor no cuenta como fallo ni corta la racha', () => {
+    let h = registrar([], '2026-03-01', [5, 5, 5])
+    h = registrar(h, '2026-03-03', [2, 0, 0], true)
+    h = registrar(h, '2026-03-05', [5, 5, 5])
+    expect(proponer(e, h, hoy)).toMatchObject({ accion: 'REPETIR', datos: { fallosSeguidos: 2 } })
+    expect(proponer(e, registrar(h, '2026-03-07', [5, 5, 5]), hoy)).toMatchObject({ accion: 'BAJAR', datos: { fallosSeguidos: 3 } })
+  })
+})
