@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import ejemplo from '../src/datos/ejemplo.json'
 import { proponerEnPlan, revisarArchivo } from '../src/nucleo'
 import { desplazarEjemplo, fechaLocal } from '../src/pantalla/ejemplo'
+import { aspecto, faltan } from '../src/pantalla/discos'
 
 const base = revisarArchivo(ejemplo)
 
@@ -18,5 +19,18 @@ describe('ejemplo siempre reciente', () => {
 
   it('usa el calendario local', () => {
     expect(fechaLocal(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05')
+  })
+})
+
+describe('discos en pantalla', () => {
+  it('usa los colores reglamentarios', () => {
+    expect([25, 20, 15, 10].map((p) => aspecto(p).color)).toEqual(['#c8201c', '#1450b8', '#f2bd00', '#137a3f'])
+    expect(aspecto(7.5).color).toBe('#6b7078')
+  })
+
+  it('dice qué discos entran y cuáles salen, contando repetidos', () => {
+    expect(faltan([20], [20, 1.25])).toEqual([1.25])
+    expect(faltan([10, 10], [10])).toEqual([])
+    expect(faltan([10], [10, 10])).toEqual([10])
   })
 })
