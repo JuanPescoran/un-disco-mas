@@ -4,6 +4,7 @@ import { escribirArchivo, juntar, leerArchivo, nuevoArchivo } from '../src/nucle
 import { aprobar, corregir, decisionVigente, proponerEnPlan } from '../src/nucleo/decisiones'
 import { registrarSesion } from '../src/nucleo/sesiones'
 import type { Archivo } from '../src/nucleo/tipos'
+import ejemplo from '../src/datos/ejemplo.json'
 import { ejercicio } from './apoyo'
 
 const hoy = '2026-03-10'
@@ -129,6 +130,16 @@ describe('archivos', () => {
         expect(escribirArchivo(juntar(juntar(c, a), b))).toBe(esperado)
         expect(escribirArchivo(juntar(b, juntar(c, a)))).toBe(esperado)
       }),
+    )
+  })
+})
+
+describe('ejemplo', () => {
+  it('es válido, está marcado y muestra las cuatro salidas', () => {
+    const a = leerArchivo(JSON.stringify(ejemplo))
+    expect(a.ejemplo).toBe(true)
+    expect(a.plan.ejercicios.map((e) => proponerEnPlan(a, e.id, '2026-12-28').accion)).toEqual(
+      ['SUBIR', 'SUMAR_REPETICIONES', 'SUMAR_REPETICIONES', 'BAJAR', 'DECIDE_EL_ENTRENADOR'],
     )
   })
 })

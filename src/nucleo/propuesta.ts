@@ -171,6 +171,6 @@ export function proponer(
     ? `entre ${num(e.cargaActual * 0.01, 2)} y ${num(e.cargaActual * 0.05, 2)} kg`
     : `de ${num(disco)} kg`
   return proponerCarga('SUMAR_REPETICIONES', e.cargaActual, REGLAS.saltoGrande,
-    `${resumen}, pero ${salto}: suma repeticiones. Para subir haría falta otro par de discos ${falta}.`,
+    `${resumen}, pero ${salto}: suma repeticiones. Para subir haría falta un par de discos ${falta} más.`,
     { discoQueFalta: disco })
 }

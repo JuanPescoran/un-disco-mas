@@ -1,0 +1,750 @@
+{
+  "formato": "un-disco-mas",
+  "version": 1,
+  "ejemplo": true,
+  "plan": {
+    "id": "ejemplo",
+    "nombre": "Ejemplo inventado: tres semanas de fuerza",
+    "revision": 2,
+    "umbrales": {
+      "diasParaRepetir": 8,
+      "diasMaximos": 14
+    },
+    "ejercicios": [
+      {
+        "id": "sentadilla",
+        "nombre": "Sentadilla",
+        "series": 3,
+        "repeticionesMinimas": 6,
+        "repeticionesMaximas": 8,
+        "cargaActual": 60,
+        "barra": 20,
+        "discos": [
+          {
+            "peso": 20,
+            "pares": 2
+          },
+          {
+            "peso": 15,
+            "pares": 1
+          },
+          {
+            "peso": 10,
+            "pares": 2
+          },
+          {
+            "peso": 5,
+            "pares": 2
+          },
+          {
+            "peso": 2.5,
+            "pares": 1
+          },
+          {
+            "peso": 1.25,
+            "pares": 1
+          }
+        ]
+      },
+      {
+        "id": "press-banca",
+        "nombre": "Press de banca",
+        "series": 3,
+        "repeticionesMinimas": 6,
+        "repeticionesMaximas": 8,
+        "cargaActual": 40,
+        "barra": 20,
+        "discos": [
+          {
+            "peso": 20,
+            "pares": 2
+          },
+          {
+            "peso": 15,
+            "pares": 1
+          },
+          {
+            "peso": 10,
+            "pares": 2
+          },
+          {
+            "peso": 5,
+            "pares": 2
+          },
+          {
+            "peso": 2.5,
+            "pares": 1
+          },
+          {
+            "peso": 1.25,
+            "pares": 1
+          }
+        ]
+      },
+      {
+        "id": "press-militar",
+        "nombre": "Press militar",
+        "series": 3,
+        "repeticionesMinimas": 6,
+        "repeticionesMaximas": 8,
+        "cargaActual": 20,
+        "barra": 15,
+        "discos": [
+          {
+            "peso": 20,
+            "pares": 2
+          },
+          {
+            "peso": 15,
+            "pares": 1
+          },
+          {
+            "peso": 10,
+            "pares": 2
+          },
+          {
+            "peso": 5,
+            "pares": 2
+          },
+          {
+            "peso": 2.5,
+            "pares": 1
+          },
+          {
+            "peso": 1.25,
+            "pares": 1
+          }
+        ]
+      },
+      {
+        "id": "peso-muerto",
+        "nombre": "Peso muerto",
+        "series": 3,
+        "repeticionesMinimas": 4,
+        "repeticionesMaximas": 6,
+        "cargaActual": 80,
+        "barra": 20,
+        "discos": [
+          {
+            "peso": 20,
+            "pares": 2
+          },
+          {
+            "peso": 15,
+            "pares": 1
+          },
+          {
+            "peso": 10,
+            "pares": 2
+          },
+          {
+            "peso": 5,
+            "pares": 2
+          },
+          {
+            "peso": 2.5,
+            "pares": 1
+          },
+          {
+            "peso": 1.25,
+            "pares": 1
+          }
+        ]
+      },
+      {
+        "id": "remo",
+        "nombre": "Remo con barra",
+        "series": 3,
+        "repeticionesMinimas": 8,
+        "repeticionesMaximas": 12,
+        "cargaActual": 35,
+        "barra": 15,
+        "discos": [
+          {
+            "peso": 20,
+            "pares": 2
+          },
+          {
+            "peso": 15,
+            "pares": 1
+          },
+          {
+            "peso": 10,
+            "pares": 2
+          },
+          {
+            "peso": 5,
+            "pares": 2
+          },
+          {
+            "peso": 2.5,
+            "pares": 1
+          },
+          {
+            "peso": 1.25,
+            "pares": 1
+          }
+        ]
+      }
+    ]
+  },
+  "sesiones": [
+    {
+      "ejercicioId": "peso-muerto",
+      "fecha": "2026-12-07",
+      "version": 1,
+      "carga": 80,
+      "repeticiones": [
+        5,
+        5,
+        4
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 80,
+        "series": 3,
+        "repeticionesMinimas": 4,
+        "repeticionesMaximas": 6
+      }
+    },
+    {
+      "ejercicioId": "press-banca",
+      "fecha": "2026-12-07",
+      "version": 1,
+      "carga": 40,
+      "repeticiones": [
+        7,
+        6,
+        6
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 40,
+        "series": 3,
+        "repeticionesMinimas": 6,
+        "repeticionesMaximas": 8
+      }
+    },
+    {
+      "ejercicioId": "press-militar",
+      "fecha": "2026-12-07",
+      "version": 1,
+      "carga": 20,
+      "repeticiones": [
+        6,
+        6,
+        6
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 20,
+        "series": 3,
+        "repeticionesMinimas": 6,
+        "repeticionesMaximas": 8
+      }
+    },
+    {
+      "ejercicioId": "remo",
+      "fecha": "2026-12-07",
+      "version": 1,
+      "carga": 35,
+      "repeticiones": [
+        9,
+        9,
+        8
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 35,
+        "series": 3,
+        "repeticionesMinimas": 8,
+        "repeticionesMaximas": 12
+      }
+    },
+    {
+      "ejercicioId": "sentadilla",
+      "fecha": "2026-12-07",
+      "version": 1,
+      "carga": 57.5,
+      "repeticiones": [
+        8,
+        8,
+        8
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 57.5,
+        "series": 3,
+        "repeticionesMinimas": 6,
+        "repeticionesMaximas": 8
+      }
+    },
+    {
+      "ejercicioId": "peso-muerto",
+      "fecha": "2026-12-10",
+      "version": 1,
+      "carga": 80,
+      "repeticiones": [
+        6,
+        5,
+        5
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 80,
+        "series": 3,
+        "repeticionesMinimas": 4,
+        "repeticionesMaximas": 6
+      }
+    },
+    {
+      "ejercicioId": "press-banca",
+      "fecha": "2026-12-10",
+      "version": 1,
+      "carga": 40,
+      "repeticiones": [
+        7,
+        7,
+        6
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 40,
+        "series": 3,
+        "repeticionesMinimas": 6,
+        "repeticionesMaximas": 8
+      }
+    },
+    {
+      "ejercicioId": "press-militar",
+      "fecha": "2026-12-10",
+      "version": 1,
+      "carga": 20,
+      "repeticiones": [
+        7,
+        6,
+        6
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 20,
+        "series": 3,
+        "repeticionesMinimas": 6,
+        "repeticionesMaximas": 8
+      }
+    },
+    {
+      "ejercicioId": "remo",
+      "fecha": "2026-12-10",
+      "version": 1,
+      "carga": 35,
+      "repeticiones": [
+        10,
+        9,
+        9
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 35,
+        "series": 3,
+        "repeticionesMinimas": 8,
+        "repeticionesMaximas": 12
+      }
+    },
+    {
+      "ejercicioId": "sentadilla",
+      "fecha": "2026-12-10",
+      "version": 1,
+      "carga": 60,
+      "repeticiones": [
+        7,
+        7,
+        6
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 60,
+        "series": 3,
+        "repeticionesMinimas": 6,
+        "repeticionesMaximas": 8
+      }
+    },
+    {
+      "ejercicioId": "peso-muerto",
+      "fecha": "2026-12-14",
+      "version": 1,
+      "carga": 80,
+      "repeticiones": [
+        6,
+        5,
+        5
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 80,
+        "series": 3,
+        "repeticionesMinimas": 4,
+        "repeticionesMaximas": 6
+      }
+    },
+    {
+      "ejercicioId": "press-banca",
+      "fecha": "2026-12-14",
+      "version": 1,
+      "carga": 40,
+      "repeticiones": [
+        7,
+        7,
+        7
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 40,
+        "series": 3,
+        "repeticionesMinimas": 6,
+        "repeticionesMaximas": 8
+      }
+    },
+    {
+      "ejercicioId": "press-militar",
+      "fecha": "2026-12-14",
+      "version": 1,
+      "carga": 20,
+      "repeticiones": [
+        7,
+        7,
+        7
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 20,
+        "series": 3,
+        "repeticionesMinimas": 6,
+        "repeticionesMaximas": 8
+      }
+    },
+    {
+      "ejercicioId": "remo",
+      "fecha": "2026-12-14",
+      "version": 1,
+      "carga": 35,
+      "repeticiones": [
+        10,
+        10,
+        9
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 35,
+        "series": 3,
+        "repeticionesMinimas": 8,
+        "repeticionesMaximas": 12
+      }
+    },
+    {
+      "ejercicioId": "sentadilla",
+      "fecha": "2026-12-14",
+      "version": 1,
+      "carga": 60,
+      "repeticiones": [
+        8,
+        7,
+        7
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 60,
+        "series": 3,
+        "repeticionesMinimas": 6,
+        "repeticionesMaximas": 8
+      }
+    },
+    {
+      "ejercicioId": "peso-muerto",
+      "fecha": "2026-12-17",
+      "version": 1,
+      "carga": 80,
+      "repeticiones": [
+        4,
+        3,
+        3
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 80,
+        "series": 3,
+        "repeticionesMinimas": 4,
+        "repeticionesMaximas": 6
+      }
+    },
+    {
+      "ejercicioId": "press-banca",
+      "fecha": "2026-12-17",
+      "version": 1,
+      "carga": 40,
+      "repeticiones": [
+        8,
+        7,
+        6
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 40,
+        "series": 3,
+        "repeticionesMinimas": 6,
+        "repeticionesMaximas": 8
+      }
+    },
+    {
+      "ejercicioId": "press-militar",
+      "fecha": "2026-12-17",
+      "version": 1,
+      "carga": 20,
+      "repeticiones": [
+        8,
+        7,
+        7
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 20,
+        "series": 3,
+        "repeticionesMinimas": 6,
+        "repeticionesMaximas": 8
+      }
+    },
+    {
+      "ejercicioId": "remo",
+      "fecha": "2026-12-17",
+      "version": 1,
+      "carga": 35,
+      "repeticiones": [
+        11,
+        10,
+        10
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 35,
+        "series": 3,
+        "repeticionesMinimas": 8,
+        "repeticionesMaximas": 12
+      }
+    },
+    {
+      "ejercicioId": "sentadilla",
+      "fecha": "2026-12-17",
+      "version": 1,
+      "carga": 60,
+      "repeticiones": [
+        8,
+        8,
+        7
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 60,
+        "series": 3,
+        "repeticionesMinimas": 6,
+        "repeticionesMaximas": 8
+      }
+    },
+    {
+      "ejercicioId": "peso-muerto",
+      "fecha": "2026-12-21",
+      "version": 1,
+      "carga": 80,
+      "repeticiones": [
+        4,
+        4,
+        3
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 80,
+        "series": 3,
+        "repeticionesMinimas": 4,
+        "repeticionesMaximas": 6
+      }
+    },
+    {
+      "ejercicioId": "press-banca",
+      "fecha": "2026-12-21",
+      "version": 1,
+      "carga": 40,
+      "repeticiones": [
+        8,
+        7,
+        7
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 40,
+        "series": 3,
+        "repeticionesMinimas": 6,
+        "repeticionesMaximas": 8
+      }
+    },
+    {
+      "ejercicioId": "press-militar",
+      "fecha": "2026-12-21",
+      "version": 1,
+      "carga": 20,
+      "repeticiones": [
+        8,
+        8,
+        7
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 20,
+        "series": 3,
+        "repeticionesMinimas": 6,
+        "repeticionesMaximas": 8
+      }
+    },
+    {
+      "ejercicioId": "remo",
+      "fecha": "2026-12-21",
+      "version": 1,
+      "carga": 35,
+      "repeticiones": [
+        11,
+        11,
+        10
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 35,
+        "series": 3,
+        "repeticionesMinimas": 8,
+        "repeticionesMaximas": 12
+      }
+    },
+    {
+      "ejercicioId": "sentadilla",
+      "fecha": "2026-12-21",
+      "version": 1,
+      "carga": 60,
+      "repeticiones": [
+        8,
+        8,
+        7
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 60,
+        "series": 3,
+        "repeticionesMinimas": 6,
+        "repeticionesMaximas": 8
+      }
+    },
+    {
+      "ejercicioId": "peso-muerto",
+      "fecha": "2026-12-24",
+      "version": 1,
+      "carga": 80,
+      "repeticiones": [
+        5,
+        4,
+        3
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 80,
+        "series": 3,
+        "repeticionesMinimas": 4,
+        "repeticionesMaximas": 6
+      }
+    },
+    {
+      "ejercicioId": "press-banca",
+      "fecha": "2026-12-24",
+      "version": 1,
+      "carga": 40,
+      "repeticiones": [
+        8,
+        7,
+        7
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 40,
+        "series": 3,
+        "repeticionesMinimas": 6,
+        "repeticionesMaximas": 8
+      }
+    },
+    {
+      "ejercicioId": "press-militar",
+      "fecha": "2026-12-24",
+      "version": 1,
+      "carga": 20,
+      "repeticiones": [
+        8,
+        8,
+        8
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 20,
+        "series": 3,
+        "repeticionesMinimas": 6,
+        "repeticionesMaximas": 8
+      }
+    },
+    {
+      "ejercicioId": "remo",
+      "fecha": "2026-12-24",
+      "version": 1,
+      "carga": 35,
+      "repeticiones": [
+        8,
+        8
+      ],
+      "dolor": true,
+      "pedido": {
+        "carga": 35,
+        "series": 3,
+        "repeticionesMinimas": 8,
+        "repeticionesMaximas": 12
+      }
+    },
+    {
+      "ejercicioId": "sentadilla",
+      "fecha": "2026-12-24",
+      "version": 1,
+      "carga": 60,
+      "repeticiones": [
+        8,
+        8,
+        8
+      ],
+      "dolor": false,
+      "pedido": {
+        "carga": 60,
+        "series": 3,
+        "repeticionesMinimas": 6,
+        "repeticionesMaximas": 8
+      }
+    }
+  ],
+  "decisiones": [
+    {
+      "numero": 1,
+      "ejercicioId": "sentadilla",
+      "fecha": "2026-12-07",
+      "tipo": "APROBADA",
+      "carga": 60,
+      "motivoCorreccion": null,
+      "accionPropuesta": "SUBIR",
+      "cargaPropuesta": 60,
+      "motivoPropuesta": "Con 57,5 kg hizo 8-8-8: sube a 60 kg (+4,3 %).",
+      "regla": "subir",
+      "sesionBase": {
+        "fecha": "2026-12-07",
+        "version": 1
+      }
+    }
+  ]
+}
