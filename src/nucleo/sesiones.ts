@@ -2,7 +2,8 @@ import { fallar } from './errores'
 import type { Ejercicio, Sesion } from './tipos'
 import * as validar from './validacion'
 
-function canonica(s: Sesion): string {
+/** Texto que identifica el contenido de una sesión, para compararlas. */
+export function canonica(s: Sesion): string {
   const { carga, series, repeticionesMinimas, repeticionesMaximas } = s.pedido
   return JSON.stringify([s.fecha, s.ejercicioId, s.version, s.carga, s.repeticiones, s.dolor,
     carga, series, repeticionesMinimas, repeticionesMaximas])
@@ -49,7 +50,7 @@ export function registrarSesion(sesiones: readonly Sesion[], ejercicio: Ejercici
   const nueva = validar.sesion({
     ejercicioId: e.id,
     fecha: registro.fecha,
-    version: anterior ? anterior.version + 1 : 1,
+    version: anterior ? validar.siguiente(anterior.version) : 1,
     carga: registro.carga,
     repeticiones: Array.isArray(registro.repeticiones) ? [...registro.repeticiones] : registro.repeticiones,
     dolor: registro.dolor,
@@ -60,5 +61,6 @@ export function registrarSesion(sesiones: readonly Sesion[], ejercicio: Ejercici
       repeticionesMaximas: e.repeticionesMaximas,
     },
   })
-  return juntarSesiones(sesiones, [nueva])
+  const demas = sesiones.filter((s) => !(s.ejercicioId === e.id && s.fecha === nueva.fecha && s.version === nueva.version))
+  return juntarSesiones(demas, [nueva])
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { enPalabras } from './texto'
 import { AVISO_DOLOR, cargasPosibles, num, registrarSesion, type Archivo, type Ejercicio } from '../nucleo'
 
 interface Borrador {
@@ -10,6 +11,7 @@ interface Borrador {
 interface Props {
   archivo: Archivo
   ejercicio: Ejercicio
+  aviso: string | null
   hoy: string
   cambiar: (archivo: Archivo, aviso: string) => void
 }
@@ -24,7 +26,7 @@ function leerBorrador(llave: string, hoy: string, carga: number): Borrador {
   return { fecha: hoy, carga, repeticiones: [] }
 }
 
-export function Alumno({ archivo, ejercicio, hoy, cambiar }: Props) {
+export function Alumno({ archivo, ejercicio, aviso, hoy, cambiar }: Props) {
   const llave = clave(archivo.plan.id, ejercicio.id)
   const [borrador, setBorrador] = useState(() => leerBorrador(llave, hoy, ejercicio.cargaActual))
   const [elegida, setElegida] = useState<number | null>(null)
@@ -69,7 +71,7 @@ export function Alumno({ archivo, ejercicio, hoy, cambiar }: Props) {
         <section className="ficha">
           <h2><span className="sello hecho">Anotada</span><span className="kilos">{hecha.repeticiones.join('-')}</span></h2>
           <p>Hoy hiciste {ejercicio.nombre} con {num(hecha.carga)} kg.</p>
-          {hecha.dolor && <p className="alerta" role="alert">{AVISO_DOLOR}</p>}
+          {aviso && <p className="alerta" role="alert">{enPalabras(aviso)}</p>}
         </section>
         <div className="acciones">
           <button type="button" onClick={() => setRepetir(true)}>Corregir lo de hoy</button>
@@ -106,7 +108,7 @@ export function Alumno({ archivo, ejercicio, hoy, cambiar }: Props) {
         <label className="casilla">
           <input type="checkbox" checked={dolor} onChange={(e) => setDolor(e.target.checked)} /> Me dolió
         </label>
-        {dolor && <p className="alerta" role="alert">{AVISO_DOLOR}</p>}
+        {(dolor || aviso) && <p className="alerta" role="alert">{dolor ? AVISO_DOLOR : enPalabras(aviso!)}</p>}
         <label className="linea">Usé
           <select value={borrador.carga} onChange={(e) => anotarBorrador({ ...borrador, carga: Number(e.target.value) })}>
             {posibles.map((c) => <option key={c} value={c}>{num(c)} kg</option>)}

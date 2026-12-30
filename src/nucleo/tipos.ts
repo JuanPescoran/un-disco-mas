@@ -65,6 +65,7 @@ export interface Plan {
   id: string
   nombre: string
   revision: number
+  anteriores: string[]
   umbrales: Umbrales
   ejercicios: Ejercicio[]
 }

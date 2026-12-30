@@ -1,5 +1,5 @@
 import { armar, cargasPosibles } from './discos'
-import { fallar, num } from './errores'
+import { num } from './errores'
 import { sesionesVigentes } from './sesiones'
 import type { Accion, Ejercicio, Propuesta, Regla, Sesion, Umbrales } from './tipos'
 import * as validar from './validacion'
@@ -13,7 +13,7 @@ const DISENO = 'decisión de diseño'
 const REGLAS = {
   dolor: { id: 'dolor', texto: 'Con dolor no se propone carga.', origen: DISENO },
   ausenciaLarga: { id: 'ausencia-larga', texto: 'Si pasaron demasiados días, decide el entrenador.', origen: DISENO },
-  ausenciaCorta: { id: 'ausencia-corta', texto: 'Tras una pausa corta se repite la carga, sin castigo.', origen: DISENO },
+  ausenciaCorta: { id: 'ausencia-corta', texto: 'Tras una pausa corta se repite, sin castigo, desde lo último que se hizo si fue menos que el plan.', origen: DISENO },
   sinSesiones: { id: 'sin-sesiones', texto: 'Sin sesiones con el plan actual, se hace la carga del plan.', origen: DISENO },
   otraCarga: { id: 'otra-carga', texto: 'Si se hizo una carga distinta de la pedida, decide el entrenador.', origen: DISENO },
   subir: {
@@ -39,7 +39,7 @@ function fallo(s: Sesion): boolean {
 }
 
 function alMaximo(s: Sesion): boolean {
-  return s.repeticiones.length >= s.pedido.series && hechas(s).every((r) => r >= s.pedido.repeticionesMaximas)
+  return hechas(s).every((r) => r >= s.pedido.repeticionesMaximas)
 }
 
 function mismoPedido(s: Sesion, e: Ejercicio): boolean {
@@ -71,19 +71,21 @@ export function proponer(
   const e = validar.ejercicio(ejercicio)
   validar.fecha(hoy, 'hoy')
   const u = validar.umbrales(umbrales)
-  const propias = sesionesVigentes(
+  const todas = sesionesVigentes(
     validar.lista(historial, 'historial', 20000).map((s, i) => validar.sesion(s, `historial[${i}]`)),
-  )
-    .filter((s) => s.ejercicioId === e.id)
+  ).filter((s) => s.ejercicioId === e.id)
+  const propias = todas.filter((s) => s.fecha <= hoy)
+  const futuras = todas.slice(propias.length)
+  const avisoFuturas = futuras.length
+    ? `No se usaron sesiones con fecha posterior a hoy (${futuras.map((s) => s.fecha).join(', ')}); revisa la fecha del equipo.`
+    : null
   const ultima = propias.at(-1) ?? null
-  if (ultima && ultima.fecha > hoy) {
-    fallar('hoy', `hay una sesión del ${ultima.fecha}, posterior a ${hoy}; revisa la fecha del equipo o de la sesión`)
-  }
   const dias = ultima ? validar.diasEntre(ultima.fecha, hoy) : null
   let fallos = 0
   for (let i = propias.length - 1; i >= 0; i--) {
     const s = propias[i] as Sesion
-    if (!fallo(s) || s.carga !== e.cargaActual || s.pedido.carga !== e.cargaActual) break
+    if (s.dolor) continue
+    if (!fallo(s) || s.carga !== e.cargaActual || !mismoPedido(s, e)) break
     fallos++
   }
 
@@ -108,12 +110,16 @@ export function proponer(
       fallosSeguidos: fallos,
       cambioPorcentual: carga === null ? null : ((carga - e.cargaActual) / e.cargaActual) * 100,
     },
-    aviso: extra.aviso ?? null,
+    aviso: [extra.aviso, avisoFuturas].filter(Boolean).join(' ') || null,
   })
   const decide = (regla: Regla, motivo: string, aviso?: string) =>
     proponerCarga('DECIDE_EL_ENTRENADOR', null, regla, motivo, aviso ? { aviso } : {})
   const actual = `${num(e.cargaActual)} kg`
 
+  const dolorFuturo = futuras.find((s) => s.dolor)
+  if (dolorFuturo) {
+    return decide(REGLAS.dolor, `Se anotó dolor con fecha ${dolorFuturo.fecha}.`, AVISO_DOLOR)
+  }
   if (!ultima || dias === null) {
     return proponerCarga('REPETIR', e.cargaActual, REGLAS.sinSesiones, `Aún no hay sesiones: se empieza con ${actual}.`)
   }
@@ -124,7 +130,14 @@ export function proponer(
     return decide(REGLAS.ausenciaLarga, `Pasaron ${dias} días desde la última sesión.`)
   }
   if (dias >= u.diasParaRepetir) {
-    return proponerCarga('REPETIR', e.cargaActual, REGLAS.ausenciaCorta, `Pasaron ${dias} días: se repite ${actual}.`)
+    if (ultima.carga >= e.cargaActual) {
+      return proponerCarga('REPETIR', e.cargaActual, REGLAS.ausenciaCorta, `Pasaron ${dias} días: se repite ${actual}.`)
+    }
+    const hecha = cargasPosibles(e.barra, e.discos).filter((c) => c <= ultima.carga).at(-1)
+    const ultimaHecha = `Pasaron ${dias} días y lo último que se hizo fueron ${num(ultima.carga)} kg`
+    return hecha === undefined
+      ? decide(REGLAS.ausenciaCorta, `${ultimaHecha}, que no se puede armar con esa barra.`)
+      : proponerCarga('REPETIR', hecha, REGLAS.ausenciaCorta, `${ultimaHecha}: se vuelve con ${num(hecha)} kg.`)
   }
   if (!mismoPedido(ultima, e)) {
     return proponerCarga('REPETIR', e.cargaActual, REGLAS.sinSesiones,

@@ -6,6 +6,7 @@
     "id": "ejemplo",
     "nombre": "Ejemplo inventado: tres semanas de fuerza",
     "revision": 2,
+    "anteriores": [],
     "umbrales": {
       "diasParaRepetir": 8,
       "diasMaximos": 14

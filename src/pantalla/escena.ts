@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { num } from '../nucleo/errores'
 import { aspecto, soloPorLaPunta } from './discos'
 
 export interface EstadoBarra {
@@ -102,7 +103,7 @@ function disco(peso: number): THREE.Group {
     x.fillStyle = tinta
     x.textAlign = 'center'
     x.textBaseline = 'middle'
-    const texto = String(peso).replace('.', ',')
+    const texto = num(peso)
     x.font = `800 ${texto.length > 3 ? 92 : 118}px "Archivo Variable", sans-serif`
     x.fillText(texto, 256, 108)
     x.font = '700 62px "Archivo Variable", sans-serif'

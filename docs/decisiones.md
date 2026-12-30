@@ -22,7 +22,7 @@
 - **Qué:** `@types/node` 22 para desarrollar. **Por qué:** el complemento de publicación usa `node:fs`.
 
 ## Cargas en gramos enteros
-- **Qué:** se suma en gramos, con paso de 5 g; hasta 20 tipos de disco, 100 pares y 1000 kg. **Por qué:** sin errores de decimales y con un cálculo acotado. **Descartado:** sumar kilos con decimales.
+- **Qué:** se suma en gramos, con paso de 5 g; hasta 20 tipos de disco, 100 pares, 4000 combinaciones y 1000 kg. **Por qué:** sin errores de decimales y con un cálculo acotado. **Descartado:** sumar kilos con decimales.
 
 ## Barra y discos en cada ejercicio
 - **Qué:** cada ejercicio lleva su barra y sus discos. **Por qué:** `proponer` no necesita nada más y hay barras distintas. **Descartado:** un solo juego por plan.
@@ -43,10 +43,19 @@
 - **Qué:** se sugiere el disco común más chico que suba de 2 % a 10 % al ponerlo en los dos lados. **Por qué:** es concreto y se puede comprar. **Descartado:** decir solo que no hay salto.
 
 ## Fallos seguidos
-- **Qué:** cuentan las últimas sesiones seguidas con fallo en la carga actual. Con el tercero se baja; si no hay carga menor, decide el entrenador. **Por qué:** cambiar de carga empieza de nuevo.
+- **Qué:** cuentan las últimas sesiones seguidas con fallo y con la misma carga, series y rango que el plan; un día con dolor se salta, porque el fallo puede venir del dolor. Con el tercero se baja; si no hay carga menor, decide el entrenador. **Por qué:** cambiar de carga empieza de nuevo.
+
+## Vuelta de una pausa
+- **Qué:** de 8 a 14 días se parte de la última carga hecha si fue menor que la del plan. **Por qué:** volver de una pausa no puede pedir más de lo último que se levantó. **Descartado:** dejarlo al entrenador, como sugería la revisión: la carga menor ya es prudente y él igual la aprueba.
 
 ## Aprobar
 - **Qué:** `aprobar` y `corregir` reciben la propuesta que se mostró y la recalculan. **Por qué:** no aprobar algo que ya cambió. **Descartado:** aceptar la propuesta tal como llega.
 
 ## Juntar archivos
-- **Qué:** una sesión se identifica por ejercicio, fecha y versión; vale la versión más alta y dos datos distintos con la misma se rechazan. Del plan vale la revisión más alta. **Por qué:** importar en cualquier orden y repetido da lo mismo. **Descartado:** que gane el último archivo importado.
+- **Qué:** quien llama dice de quién viene. Del alumno entran sesiones; del entrenador, plan y decisiones, sin pisar las sesiones del alumno. **Por qué:** el archivo del alumno no puede cambiar cargas ni fabricar aprobaciones. **Descartado:** que gane la revisión más alta.
+
+## Planes cruzados
+- **Qué:** cada plan guarda la huella de sus revisiones anteriores. Si ninguno de los dos salió del otro, se devuelven ambos y se elige; las decisiones del que se descarta no se agregan, y las propias nunca se borran. **Por qué:** el número de revisión no dice quién salió de quién. **Descartado:** mezclar ejercicio por ejercicio.
+
+## Sesiones
+- **Qué:** una sesión se identifica por ejercicio, fecha y versión; vale la versión más alta y dos datos distintos del alumno con la misma se rechazan. **Por qué:** importar repetido o en otro orden da lo mismo.

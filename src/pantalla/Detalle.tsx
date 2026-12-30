@@ -1,12 +1,11 @@
 import { armar, estimar1RM, num, sesionesVigentes, type Archivo, type Ejercicio, type Propuesta } from '../nucleo'
 import { Canto } from './Barra'
-
-export const fechaCorta = (f: string) =>
-  new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${f}T00:00:00Z`))
+import { enPalabras, fechaCorta } from './texto'
 
 interface Props {
   archivo: Archivo
   ejercicio: Ejercicio
+  hoy: string
 }
 
 function lado(e: Ejercicio, carga: number): number[] {
@@ -17,7 +16,7 @@ function lado(e: Ejercicio, carga: number): number[] {
   }
 }
 
-export function Porque({ propuesta }: { propuesta: Propuesta }) {
+export function Porque({ propuesta, decidida }: { propuesta: Propuesta; decidida: boolean }) {
   const { datos, regla, discoQueFalta } = propuesta
   const s = datos.ultimaSesion
   return (
@@ -30,20 +29,18 @@ export function Porque({ propuesta }: { propuesta: Propuesta }) {
         <dd>{s ? `${num(s.pedido.carga)} kg, ${s.pedido.series} series de ${s.pedido.repeticionesMinimas} a ${s.pedido.repeticionesMaximas}` : '—'}</dd>
         <dt>Días sin entrenarlo</dt>
         <dd>{datos.diasSinSesion ?? '—'}</dd>
-        <dt>Fallos seguidos</dt>
-        <dd>{datos.fallosSeguidos}</dd>
-        {discoQueFalta !== null && <><dt>Disco que falta</dt><dd>Un par de {num(discoQueFalta)} kg</dd></>}
-        <dt>Regla</dt>
-        <dd>{regla.texto} <span className="origen">Origen: {regla.origen}.</span></dd>
+        {!decidida && <><dt>Fallos seguidos</dt><dd>{datos.fallosSeguidos}</dd></>}
+        {!decidida && discoQueFalta !== null && <><dt>Disco que falta</dt><dd>Un par de {num(discoQueFalta)} kg</dd></>}
+        {!decidida && <><dt>Regla</dt><dd>{regla.texto} <span className="origen">Origen: {regla.origen}.</span></dd></>}
       </dl>
     </section>
   )
 }
 
-export function Historial({ archivo, ejercicio }: Props) {
+export function Historial({ archivo, ejercicio, hoy }: Props) {
   const sesiones = sesionesVigentes(archivo.sesiones).filter((s) => s.ejercicioId === ejercicio.id).reverse()
   const decisiones = archivo.decisiones.filter((d) => d.ejercicioId === ejercicio.id).reverse()
-  const ultima = sesiones[0]
+  const ultima = sesiones.find((x) => x.fecha <= hoy)
   const mejor = ultima ? Math.max(...ultima.repeticiones) : 0
   const rm = ultima && mejor > 0 ? estimar1RM(ultima.carga, mejor) : null
   return (
@@ -82,7 +79,7 @@ export function Historial({ archivo, ejercicio }: Props) {
           {decisiones.map((d) => (
             <li key={d.numero}>
               <strong>{fechaCorta(d.fecha)}: {d.tipo === 'APROBADA' ? 'aprobó' : 'corrigió a'} {num(d.carga)} kg</strong>
-              <span>{d.motivoCorreccion ?? d.motivoPropuesta}</span>
+              <span>{d.motivoCorreccion ?? enPalabras(d.motivoPropuesta)}</span>
             </li>
           ))}
         </ol>

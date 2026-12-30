@@ -30,6 +30,13 @@ export function entero(v: unknown, dato: string, minimo: number, maximo: number)
   return v
 }
 
+export const TOPE = 1_000_000
+
+/** El siguiente número de un contador, sin pasarse del tope que se acepta al leer. */
+export function siguiente(n: number): number {
+  return Math.min(n + 1, TOPE)
+}
+
 export function booleano(v: unknown, dato: string): boolean {
   if (typeof v !== 'boolean') fallar(dato, 'debe ser true o false')
   return v
@@ -77,7 +84,7 @@ export function sesion(v: unknown, dato = 'sesion'): Sesion {
   const o = objeto(v, dato, ['ejercicioId', 'fecha', 'version', 'carga', 'repeticiones', 'dolor', 'pedido'])
   texto(o.ejercicioId, `${dato}.ejercicioId`, 80)
   fecha(o.fecha, `${dato}.fecha`)
-  entero(o.version, `${dato}.version`, 1, 1000)
+  entero(o.version, `${dato}.version`, 1, TOPE)
   gramos(o.carga, `${dato}.carga`)
   const reps = lista(o.repeticiones, `${dato}.repeticiones`, 30)
   if (reps.length === 0) fallar(`${dato}.repeticiones`, 'anota al menos una serie (0 si no salió ninguna repetición)')

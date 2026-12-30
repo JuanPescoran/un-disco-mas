@@ -45,10 +45,10 @@ Con 20 kg, el mismo salto de 2,5 kg es 12,5 %: no sube, suma repeticiones y dice
 |---|---|
 | Dolor | Decide el entrenador, con aviso de parar y consultar a un profesional de salud |
 | Más de 14 días sin entrenar | Decide el entrenador |
-| De 8 a 14 días | Repetir |
+| De 8 a 14 días | Repetir; si lo último que se hizo pesaba menos que el plan, se vuelve desde ahí |
 | El plan cambió o no hay sesiones | Repetir la carga del plan |
 | Se hizo una carga distinta de la pedida | Decide el entrenador |
-| Alguna serie bajo el mínimo, o series de menos | Repetir; al tercer fallo seguido, bajar 10 % redondeando hacia abajo (60 → 54 → 52,5 kg) |
+| Alguna serie bajo el mínimo, o series de menos | Repetir; al tercer fallo seguido, bajar 10 % redondeando hacia abajo (60 → 54 → 52,5 kg). La cuenta empieza de nuevo si cambian la carga, las series o el rango; un día con dolor no cuenta |
 | Dentro del rango | Sumar una repetición |
 | Todas al máximo | Subir, o sumar repeticiones si no hay un salto de 2 % a 10 % |
 
@@ -58,7 +58,7 @@ El 1RM estimado se calcula con dos fórmulas a la vista: Epley, `carga × (1 + r
 
 ## Cómo se comprobó
 
-`npm run probar` corre casos fijos y propiedades con fast-check: toda propuesta se puede armar con los discos que hay, con dolor nunca hay carga y el orden de importación no cambia el resultado en archivos sin conflictos.
+`npm run probar` corre casos fijos y propiedades con fast-check: toda propuesta se puede armar con los discos que hay, con dolor nunca hay carga y el orden en que se importan los archivos del alumno no cambia el resultado si no hay conflictos.
 
 La pantalla se recorre con Playwright en 360×640 y 1280×800, sobre la versión compilada: aprobar, corregir, anotar tres series, dolor, exportar, importar un archivo roto, plan nuevo, volver a abrir sin conexión y la barra sin 3D. No corre en CI porque necesita instalar un navegador:
 
@@ -84,11 +84,15 @@ Necesita Python con `playwright` y su Chromium.
 - El archivo viaja a mano: nada se sincroniza solo.
 - Los ejercicios son de barra; no hay mancuernas ni máquinas.
 - Los planes van en kilos, en múltiplos de 0,005 kg.
+- Topes al leer un archivo: 5 millones de caracteres, 50 ejercicios, 20 000 sesiones y, por ejercicio, 20 pesos de disco, 100 pares y 4000 combinaciones.
+- Las sesiones con fecha posterior a hoy no se usan y se avisa; si una trae dolor, decide el entrenador.
 - Un archivo es el plan de un solo alumno: cada alumno necesita un plan con su propio identificador.
 - Una sesión por ejercicio y por día; registrar otra vez la corrige.
 - El dolor frena la propuesta del ejercicio donde se anotó, mientras esa sea su última sesión. No frena los demás ejercicios.
-- Los archivos no van firmados ni cifrados. La aplicación solo agrega decisiones, pero quien abra el JSON con un editor puede cambiarlo.
-- Si el plan se edita por separado en dos equipos, no se mezcla: se avisa y hay que quedarse con uno.
+- Los archivos no van firmados ni cifrados: no se comprueba quién los envía. El alumno puede escribir en su archivo las sesiones que quiera, y quien abra un JSON con un editor puede cambiarlo.
+- Al juntar archivos hay que decir quién lo envía. Del alumno solo entran sesiones. Del entrenador entran plan y decisiones, y las sesiones propias no se pisan.
+- Si el plan se edita por separado en dos equipos, no se mezcla: se muestran los dos y se elige uno.
+- El plan recuerda sus últimas 200 revisiones; una copia más antigua que eso se trata como edición aparte.
 - Con pocos discos, bajar 10 % puede terminar siendo bastante más de 10 %; el motivo muestra la carga a la que queda.
 
 ## Licencia

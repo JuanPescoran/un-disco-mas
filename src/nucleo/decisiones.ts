@@ -11,8 +11,10 @@ function buscar(archivo: Archivo, ejercicioId: string): Ejercicio {
     ?? fallar('ejercicioId', `«${ejercicioId}» no está en el plan`)
 }
 
-function base(archivo: Archivo, ejercicioId: string): Decision['sesionBase'] {
-  const ultima = sesionesVigentes(archivo.sesiones).filter((s) => s.ejercicioId === ejercicioId).at(-1)
+function base(archivo: Archivo, ejercicioId: string, hoy?: string): Decision['sesionBase'] {
+  const ultima = sesionesVigentes(archivo.sesiones)
+    .filter((s) => s.ejercicioId === ejercicioId && (hoy === undefined || s.fecha <= hoy))
+    .at(-1)
   return ultima ? { fecha: ultima.fecha, version: ultima.version } : null
 }
 
@@ -21,11 +23,14 @@ export function proponerEnPlan(archivo: Archivo, ejercicioId: string, hoy: strin
   return proponer(buscar(archivo, ejercicioId), archivo.sesiones, hoy, archivo.plan.umbrales)
 }
 
-/** La decisión del entrenador que todavía vale para este ejercicio, o null si hay una propuesta por revisar. */
-export function decisionVigente(archivo: Archivo, ejercicioId: string): Decision | null {
+/**
+ * La decisión del entrenador que todavía vale para este ejercicio, o null si hay una propuesta por revisar.
+ * Con `hoy` no se miran las sesiones con fecha posterior.
+ */
+export function decisionVigente(archivo: Archivo, ejercicioId: string, hoy?: string): Decision | null {
   const { cargaActual } = buscar(archivo, ejercicioId)
   const ultima = archivo.decisiones.filter((d) => d.ejercicioId === ejercicioId).at(-1)
-  const actual = base(archivo, ejercicioId)
+  const actual = base(archivo, ejercicioId, hoy)
   const igual = ultima && ultima.carga === cargaActual
     && ultima.sesionBase?.fecha === actual?.fecha && ultima.sesionBase?.version === actual?.version
   return igual ? ultima : null
@@ -40,7 +45,7 @@ function anotar(archivo: Archivo, vista: Propuesta, hoy: string, carga: number, 
   const ejercicio = buscar(archivo, vista.ejercicioId)
   armar(carga, ejercicio.barra, ejercicio.discos)
   const decision: Decision = {
-    numero: Math.max(0, ...archivo.decisiones.map((d) => d.numero)) + 1,
+    numero: validar.siguiente(archivo.decisiones.reduce((n, d) => Math.max(n, d.numero), 0)),
     ejercicioId: ejercicio.id,
     fecha: validar.fecha(hoy, 'hoy'),
     tipo: motivo === null ? 'APROBADA' : 'CORREGIDA',
@@ -50,7 +55,7 @@ function anotar(archivo: Archivo, vista: Propuesta, hoy: string, carga: number, 
     cargaPropuesta: actual.carga,
     motivoPropuesta: actual.motivo,
     regla: actual.regla.id,
-    sesionBase: base(archivo, ejercicio.id),
+    sesionBase: base(archivo, ejercicio.id, hoy),
   }
   const cambiado = cambiarPlan(archivo, {
     ejercicios: archivo.plan.ejercicios.map((e) => (e.id === ejercicio.id ? { ...e, cargaActual: carga } : e)),
@@ -63,7 +68,7 @@ export function aprobar(archivo: Archivo, propuesta: Propuesta, hoy: string): Ar
   if (propuesta?.carga == null) {
     fallar('propuesta', 'no trae carga; decide tú con «corregir», indicando carga y motivo')
   }
-  if (decisionVigente(archivo, propuesta.ejercicioId)) {
+  if (decisionVigente(archivo, propuesta.ejercicioId, hoy)) {
     fallar('propuesta', 'ya está decidida; para cambiarla usa «corregir» con su motivo')
   }
   return anotar(archivo, propuesta, hoy, propuesta.carga, null)

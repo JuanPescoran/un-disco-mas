@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { enPalabras } from './texto'
 import {
   aprobar, cargasPosibles, corregir, num,
   type Archivo, type Decision, type Ejercicio, type Propuesta,
@@ -52,8 +53,8 @@ export function Entrenador({ archivo, ejercicio, propuesta, decision, hoy, cambi
           </span>
           <span className="kilos">{vale === null ? 'Sin carga' : <>{num(vale)} <small>kg</small></>}</span>
         </h2>
-        <p>{decision ? (decision.motivoCorreccion ?? decision.motivoPropuesta) : propuesta.motivo}</p>
-        {!decision && propuesta.aviso && <p className="alerta" role="alert">{propuesta.aviso}</p>}
+        <p>{decision?.motivoCorreccion ?? enPalabras(decision ? decision.motivoPropuesta : propuesta.motivo)}</p>
+        {propuesta.aviso && <p className="alerta" role="alert">{enPalabras(propuesta.aviso)}</p>}
       </section>
       <div className="acciones">
         {!decision && propuesta.carga !== null && (

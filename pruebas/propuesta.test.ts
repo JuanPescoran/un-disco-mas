@@ -69,6 +69,12 @@ describe('proponer', () => {
     expect(p.motivo).toContain('54 kg')
   })
 
+  it('baja a un 90 % exacto cuando se puede armar', () => {
+    const e = ejercicio({ discos: [{ peso: 20, pares: 1 }, { peso: 17, pares: 1 }] })
+    const h = historial(e, [['2026-03-01', [5]], ['2026-03-04', [5]], ['2026-03-09', [5]]])
+    expect(proponer(e, h, hoy)).toMatchObject({ accion: 'BAJAR', carga: 54 })
+  })
+
   it('un acierto corta la racha de fallos', () => {
     const e = ejercicio()
     const h = historial(e, [['2026-03-01', [5, 5, 5]], ['2026-03-04', [7, 7, 7]], ['2026-03-09', [5, 5, 5]]])
@@ -116,7 +122,6 @@ describe('proponer', () => {
   it('rechaza datos malos diciendo cuál', () => {
     const e = ejercicio()
     expect(() => proponer(e, [], '2026-02-30')).toThrow('hoy')
-    expect(() => proponer(e, una(e, [8]), '2026-03-01')).toThrow('posterior')
     expect(() => proponer({ ...e, cargaActual: 61 }, [], hoy)).toThrow('no se puede armar')
     expect(() => proponer({ ...e, repeticionesMaximas: 5 }, [], hoy)).toThrow('repeticionesMaximas')
     expect(() => proponer(e, [{ ...una(e, [8])[0] as Sesion, repeticiones: [-1] }], hoy)).toThrow('repeticiones[0]')
@@ -153,5 +158,54 @@ describe('proponer', () => {
       }),
       { numRuns: 200 },
     )
+  })
+})
+
+describe('conteo de fallos', () => {
+  const e = ejercicio()
+  const con = (previo: Ejercicio, dolorSegundo = false) => {
+    let h = registrarSesion([], previo, { fecha: '2026-03-01', carga: previo.cargaActual, repeticiones: [1, 1, 1], dolor: false })
+    h = registrarSesion(h, previo, { fecha: '2026-03-04', carga: previo.cargaActual, repeticiones: [1, 1, 1], dolor: dolorSegundo })
+    return registrarSesion(h, e, { fecha: '2026-03-09', carga: 60, repeticiones: [5, 5, 5], dolor: false })
+  }
+
+  it.each([
+    ['la carga', { cargaActual: 62.5 }],
+    ['las series', { series: 5 }],
+    ['el mínimo', { repeticionesMinimas: 5 }],
+    ['el máximo', { repeticionesMaximas: 10 }],
+  ])('empieza de nuevo si cambia %s', (_, cambio) => {
+    expect(proponer(e, con(ejercicio(cambio)), hoy)).toMatchObject({ accion: 'REPETIR', datos: { fallosSeguidos: 1 } })
+  })
+})
+
+describe('dolor y fallos', () => {
+  const e = ejercicio()
+  const registrar = (h: Sesion[], fecha: string, repeticiones: number[], dolor = false) =>
+    registrarSesion(h, e, { fecha, carga: 60, repeticiones, dolor })
+
+  it('un día con dolor no cuenta como fallo ni corta la racha', () => {
+    let h = registrar([], '2026-03-01', [5, 5, 5])
+    h = registrar(h, '2026-03-03', [2, 0, 0], true)
+    h = registrar(h, '2026-03-05', [5, 5, 5])
+    expect(proponer(e, h, hoy)).toMatchObject({ accion: 'REPETIR', datos: { fallosSeguidos: 2 } })
+    expect(proponer(e, registrar(h, '2026-03-07', [5, 5, 5]), hoy)).toMatchObject({ accion: 'BAJAR', datos: { fallosSeguidos: 3 } })
+  })
+})
+
+describe('vuelta de una pausa', () => {
+  const e = ejercicio()
+  const hizo = (carga: number) => registrarSesion([], e, { fecha: '2026-03-01', carga, repeticiones: [3, 3, 3], dolor: false })
+
+  it('parte de la última carga hecha si fue menor que la del plan', () => {
+    const p = proponer(e, hizo(25), '2026-03-09')
+    expect(p).toMatchObject({ accion: 'REPETIR', carga: 25, regla: { id: 'ausencia-corta' } })
+    expect(p.motivo).toContain('25 kg')
+    expect(proponer(e, hizo(70), '2026-03-09').carga).toBe(60)
+  })
+
+  it('si esa carga ya no se arma, toma la de abajo; si no hay, decide el entrenador', () => {
+    expect(proponer(e, hizo(26), '2026-03-09').carga).toBe(25)
+    expect(proponer(e, hizo(10), '2026-03-09')).toMatchObject({ accion: 'DECIDE_EL_ENTRENADOR', carga: null })
   })
 })

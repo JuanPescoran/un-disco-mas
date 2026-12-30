@@ -46,16 +46,28 @@ function revisar(barra: unknown, discos: unknown): EnGramos {
   return { barra: base, discos: lista.sort((a, b) => b.g - a.g) }
 }
 
+interface Lado {
+  cuantos: number
+  g: number
+  k: number
+  resto: Lado | null
+}
+
+export const MAXIMO_COMBINACIONES = 4000
+
 /** Mínimo de discos por lado para cada suma alcanzable, recorriendo de los discos grandes a los chicos. */
-function combinar({ discos }: EnGramos): Map<number, number[]> {
-  let sumas = new Map<number, number[]>([[0, []]])
+function combinar({ discos }: EnGramos): Map<number, Lado> {
+  let sumas = new Map<number, Lado>([[0, { cuantos: 0, g: 0, k: 0, resto: null }]])
   for (const { g, pares } of discos) {
     const nuevas = new Map(sumas)
     for (const [suma, lado] of sumas) {
       for (let k = 1; k <= pares; k++) {
         const total = suma + k * g
-        const previa = nuevas.get(total)
-        if (!previa || previa.length > lado.length + k) nuevas.set(total, [...lado, ...Array<number>(k).fill(g)])
+        const previo = nuevas.get(total)
+        if (!previo || previo.cuantos > lado.cuantos + k) nuevas.set(total, { cuantos: lado.cuantos + k, g, k, resto: lado })
+      }
+      if (nuevas.size > MAXIMO_COMBINACIONES) {
+        fallar('discos', `dan más de ${MAXIMO_COMBINACIONES} combinaciones; deja solo los pesos y pares que se usan`)
       }
     }
     sumas = nuevas
@@ -63,15 +75,15 @@ function combinar({ discos }: EnGramos): Map<number, number[]> {
   return sumas
 }
 
-const memoria = new Map<string, Map<number, number[]>>()
+const memoria = new Map<string, Map<number, Lado>>()
 
-function tabla(barra: unknown, discos: unknown): { base: number; sumas: Map<number, number[]> } {
+function tabla(barra: unknown, discos: unknown): { base: number; sumas: Map<number, Lado> } {
   const datos = revisar(barra, discos)
   const clave = JSON.stringify(datos.discos)
   let sumas = memoria.get(clave)
   if (!sumas) {
     sumas = combinar(datos)
-    if (memoria.size >= 20) memoria.clear()
+    if (memoria.size >= 60) memoria.delete(memoria.keys().next().value as string)
     memoria.set(clave, sumas)
   }
   return { base: datos.barra, sumas }
@@ -95,5 +107,9 @@ export function armar(carga: number, barra: number, discos: readonly Disco[]): n
       .map((c) => `${num(c)} kg`)
     fallar('carga', `${num(carga)} kg no se puede armar con esa barra y esos discos; usa ${cercanas.join(' o ')}`)
   }
-  return lado.map((g) => g / 1000)
+  const pesos: number[] = []
+  for (let paso: Lado | null = lado; paso; paso = paso.resto) {
+    for (let k = 0; k < paso.k; k++) pesos.push(paso.g / 1000)
+  }
+  return pesos.reverse()
 }

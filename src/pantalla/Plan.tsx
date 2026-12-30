@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { cambiarPlan, num, type Archivo, type Ejercicio } from '../nucleo'
+import { aNumero } from './texto'
 
 const PESOS = [25, 20, 15, 10, 5, 2.5, 1.25, 0.5]
 
@@ -8,8 +9,6 @@ interface Props {
   ejercicio: Ejercicio | null
   cambiar: (archivo: Archivo, aviso: string, ejercicioId?: string) => void
 }
-
-const aNumero = (v: FormDataEntryValue | null) => Number(String(v ?? '').trim().replace(',', '.') || Number.NaN)
 
 export function Plan({ archivo, ejercicio, cambiar }: Props) {
   const [error, setError] = useState('')
@@ -34,11 +33,11 @@ export function Plan({ archivo, ejercicio, cambiar }: Props) {
     const datos: Ejercicio = {
       id,
       nombre: String(f.get('nombre')).trim(),
-      series: aNumero(f.get('series')),
-      repeticionesMinimas: aNumero(f.get('minimo')),
-      repeticionesMaximas: aNumero(f.get('maximo')),
-      cargaActual: aNumero(f.get('carga')),
-      barra: aNumero(f.get('barra')),
+      series: aNumero(String(f.get('series'))),
+      repeticionesMinimas: aNumero(String(f.get('minimo'))),
+      repeticionesMaximas: aNumero(String(f.get('maximo'))),
+      cargaActual: aNumero(String(f.get('carga'))),
+      barra: aNumero(String(f.get('barra'))),
       discos: pesos.map((peso) => ({ peso, pares: Number(f.get(`disco-${peso}`)) })).filter((d) => d.pares !== 0),
     }
     intentar(() => cambiar(
