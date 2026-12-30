@@ -1,0 +1,74 @@
+import { cambiarPlan } from './archivo'
+import { armar } from './discos'
+import { fallar } from './errores'
+import { proponer } from './propuesta'
+import { sesionesVigentes } from './sesiones'
+import type { Archivo, Decision, Ejercicio, Propuesta } from './tipos'
+import * as validar from './validacion'
+
+function buscar(archivo: Archivo, ejercicioId: string): Ejercicio {
+  return archivo.plan.ejercicios.find((e) => e.id === ejercicioId)
+    ?? fallar('ejercicioId', `«${ejercicioId}» no está en el plan`)
+}
+
+function base(archivo: Archivo, ejercicioId: string): Decision['sesionBase'] {
+  const ultima = sesionesVigentes(archivo.sesiones).filter((s) => s.ejercicioId === ejercicioId).at(-1)
+  return ultima ? { fecha: ultima.fecha, version: ultima.version } : null
+}
+
+/** La propuesta de un ejercicio del archivo, con los umbrales de su plan. */
+export function proponerEnPlan(archivo: Archivo, ejercicioId: string, hoy: string): Propuesta {
+  return proponer(buscar(archivo, ejercicioId), archivo.sesiones, hoy, archivo.plan.umbrales)
+}
+
+/** La decisión del entrenador que todavía vale para este ejercicio, o null si hay una propuesta por revisar. */
+export function decisionVigente(archivo: Archivo, ejercicioId: string): Decision | null {
+  const { cargaActual } = buscar(archivo, ejercicioId)
+  const ultima = archivo.decisiones.filter((d) => d.ejercicioId === ejercicioId).at(-1)
+  const actual = base(archivo, ejercicioId)
+  const igual = ultima && ultima.carga === cargaActual
+    && ultima.sesionBase?.fecha === actual?.fecha && ultima.sesionBase?.version === actual?.version
+  return igual ? ultima : null
+}
+
+function anotar(archivo: Archivo, vista: Propuesta, hoy: string, carga: number, motivo: string | null): Archivo {
+  const actual = proponerEnPlan(archivo, vista.ejercicioId, hoy)
+  if (actual.accion !== vista.accion || actual.carga !== vista.carga) {
+    fallar('propuesta', 'cambió desde que se mostró; vuelve a revisarla')
+  }
+  const ejercicio = buscar(archivo, vista.ejercicioId)
+  armar(carga, ejercicio.barra, ejercicio.discos)
+  const decision: Decision = {
+    numero: Math.max(0, ...archivo.decisiones.map((d) => d.numero)) + 1,
+    ejercicioId: ejercicio.id,
+    fecha: validar.fecha(hoy, 'hoy'),
+    tipo: motivo === null ? 'APROBADA' : 'CORREGIDA',
+    carga,
+    motivoCorreccion: motivo,
+    accionPropuesta: actual.accion,
+    cargaPropuesta: actual.carga,
+    motivoPropuesta: actual.motivo,
+    regla: actual.regla.id,
+    sesionBase: base(archivo, ejercicio.id),
+  }
+  const cambiado = cambiarPlan(archivo, {
+    ejercicios: archivo.plan.ejercicios.map((e) => (e.id === ejercicio.id ? { ...e, cargaActual: carga } : e)),
+  })
+  return { ...cambiado, decisiones: [...cambiado.decisiones, decision] }
+}
+
+/** El entrenador aprueba la propuesta que vio. Devuelve un archivo nuevo; no modifica el anterior. */
+export function aprobar(archivo: Archivo, propuesta: Propuesta, hoy: string): Archivo {
+  if (propuesta.carga === null) {
+    fallar('propuesta', 'no trae carga; decide tú con «corregir», indicando carga y motivo')
+  }
+  if (decisionVigente(archivo, propuesta.ejercicioId)) {
+    fallar('propuesta', 'ya está decidida; para cambiarla usa «corregir» con su motivo')
+  }
+  return anotar(archivo, propuesta, hoy, propuesta.carga, null)
+}
+
+/** El entrenador pone otra carga y dice por qué. Se agrega al historial, sin borrar lo anterior. */
+export function corregir(archivo: Archivo, propuesta: Propuesta, hoy: string, carga: number, motivo: string): Archivo {
+  return anotar(archivo, propuesta, hoy, carga, validar.texto(motivo, 'motivo', 500))
+}

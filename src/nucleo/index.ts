@@ -1,0 +1,8 @@
+export * from './archivo'
+export * from './decisiones'
+export * from './discos'
+export { ErrorDeEntrada, num } from './errores'
+export * from './propuesta'
+export * from './rm'
+export * from './sesiones'
+export type * from './tipos'
