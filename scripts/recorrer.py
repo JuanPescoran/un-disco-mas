@@ -138,6 +138,14 @@ def main():
             recorrer(navegador, base, 360, 640, capturas)
             recorrer(navegador, base, 1280, 800, capturas)
             navegador.close()
+            sin3d = p.chromium.launch(args=['--disable-webgl', '--disable-3d-apis'])
+            pagina = sin3d.new_page(viewport={'width': 360, 'height': 640})
+            pagina.goto(base)
+            plana = pagina.locator('.barra-plana').bounding_box()
+            escenario = pagina.locator('.escenario').bounding_box()
+            assert plana['y'] + plana['height'] <= escenario['y'] + escenario['height'], 'la barra plana se sale'
+            print('sin 3D: la barra plana se ve dentro de su sitio')
+            sin3d.close()
         servidor.shutdown()
 
 

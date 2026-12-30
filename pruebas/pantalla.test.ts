@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import ejemplo from '../src/datos/ejemplo.json'
 import { proponerEnPlan, revisarArchivo } from '../src/nucleo'
 import { desplazarEjemplo, fechaLocal } from '../src/pantalla/ejemplo'
-import { aspecto, faltan } from '../src/pantalla/discos'
+import { aspecto, faltan, soloPorLaPunta } from '../src/pantalla/discos'
 
 const base = revisarArchivo(ejemplo)
 
@@ -32,5 +32,13 @@ describe('discos en pantalla', () => {
     expect(faltan([20], [20, 1.25])).toEqual([1.25])
     expect(faltan([10, 10], [10])).toEqual([])
     expect(faltan([10], [10, 10])).toEqual([10])
+  })
+})
+
+describe('discos en la punta', () => {
+  it('distingue agregar al final de cambiar uno de adentro, que no se puede atravesar', () => {
+    expect(soloPorLaPunta([20], [20, 1.25])).toBe(true)
+    expect(soloPorLaPunta([20, 10], [20])).toBe(true)
+    expect(soloPorLaPunta([20, 10], [15, 10])).toBe(false)
   })
 })

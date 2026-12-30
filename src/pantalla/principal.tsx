@@ -12,7 +12,7 @@ import { faltan } from './discos'
 import { fechaLocal } from './ejemplo'
 import { Entrenador } from './Entrenador'
 import './estilos.css'
-import { archivoDeEjemplo, cargar, descargar, guardar, olvidar } from './guardado'
+import { archivoDeEjemplo, cargar, descargar, guardar, intacto, olvidar } from './guardado'
 import { Plan } from './Plan'
 
 type Vista = 'entrenador' | 'alumno'
@@ -82,8 +82,8 @@ function Aplicacion({ inicial }: { inicial: Archivo }) {
     try {
       if (fichero.size > 5_000_000) throw new Error('archivo: pesa demasiado para ser de Un disco más')
       const llega = leerArchivo(await fichero.text())
-      const mismo = llega.plan.id === archivo.plan.id
-      if (!mismo && !archivo.ejemplo && ejercicios.length > 0
+      const mismo = llega.plan.id === archivo.plan.id && !intacto()
+      if (llega.plan.id !== archivo.plan.id && !archivo.ejemplo && ejercicios.length > 0
         && !window.confirm(`Vas a cambiar «${archivo.plan.nombre}» por «${llega.plan.nombre}». Si no exportaste el actual, se pierde. ¿Seguir?`)) return
       cambiar(mismo ? juntar(archivo, llega) : llega, mismo ? 'Archivo juntado, sin duplicar sesiones.' : `Abierto: ${llega.plan.nombre}.`)
     } catch (err) {
@@ -166,7 +166,7 @@ function Aplicacion({ inicial }: { inicial: Archivo }) {
             <Entrenador key={ejercicio.id} archivo={archivo} ejercicio={ejercicio} propuesta={propuesta} decision={decision}
               hoy={hoy} cambiar={cambiar} />
           ) : (
-            <Alumno key={`${archivo.plan.id}-${ejercicio.id}-${hoy}`} archivo={archivo} ejercicio={ejercicio} hoy={hoy} cambiar={cambiar} />
+            <Alumno key={`${archivo.plan.id}-${ejercicio.id}-${ejercicio.cargaActual}-${hoy}`} archivo={archivo} ejercicio={ejercicio} hoy={hoy} cambiar={cambiar} />
           ))}
           {ejercicio && vista === 'entrenador' && propuesta && !decision && <Porque propuesta={propuesta} />}
           {ejercicio && <Historial archivo={archivo} ejercicio={ejercicio} />}

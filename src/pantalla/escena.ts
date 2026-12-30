@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { aspecto } from './discos'
+import { aspecto, soloPorLaPunta } from './discos'
 
 export interface EstadoBarra {
   puestos: number[]
@@ -253,13 +253,21 @@ export function crearBarra(lienzo: HTMLCanvasElement) {
   const piezas = new Map<string, Pieza>()
   let estado: EstadoBarra = { puestos: [], fantasmas: [], abierta: false }
   let primera = true
-  let hundido = 0
-  let caida = 0
+  let altura = 0
+  let salto = 0
   let giro = 0
   let cuadro = 0
   let antes = 0
 
-  function acomodar(): void {
+  function acomodar(previos: number[]): void {
+    const rearmar = !soloPorLaPunta(previos, estado.puestos)
+    if (rearmar) {
+      for (const p of piezas.values()) {
+        barra.remove(p.grupo)
+        suelta(p.grupo)
+      }
+      piezas.clear()
+    }
     const todos = [...estado.puestos.map((p) => [p, false] as const), ...estado.fantasmas.map((p) => [p, true] as const)]
     const usados = new Map<number, number>()
     const vivas = new Set<string>()
@@ -290,7 +298,7 @@ export function crearBarra(lienzo: HTMLCanvasElement) {
         aro.visible = false
         grupo.add(aro)
         grupo.scale.x = escala
-        grupo.position.x = primera || fantasma ? meta : INICIO + LARGO + 0.55
+        grupo.position.x = primera || fantasma ? meta : rearmar ? meta + 0.5 : INICIO + LARGO + 0.55
         const otro = grupo.clone()
         otro.rotation.y = Math.PI
         const par = new THREE.Group()
@@ -300,6 +308,7 @@ export function crearBarra(lienzo: HTMLCanvasElement) {
         piezas.set(clave, pieza)
       }
       if (pieza.fantasma !== fantasma) transparentar(pieza.grupo, fantasma)
+      if (rearmar && !primera && !fantasma) (pieza.grupo.children[1] as THREE.Object3D).position.x = -pieza.grupo.children[0]!.position.x
       Object.assign(pieza, { meta, fantasma, sale: false })
     }
     for (const [clave, pieza] of piezas) {
@@ -315,11 +324,11 @@ export function crearBarra(lienzo: HTMLCanvasElement) {
       const x = uno.position.x
       let nueva = p.meta
       if (!quieto.matches) {
-        p.velocidad += ((p.meta - x) * 140 - p.velocidad * 17) * dt
+        p.velocidad += ((p.meta - x) * 48 - p.velocidad * 10) * dt
         nueva = x + p.velocidad * dt
         const choca = !p.fantasma && !p.sale && p.velocidad < 0 && nueva < p.meta
         if (choca) {
-          if (p.velocidad < -0.25) caida -= Math.min(0.35, -p.velocidad * p.peso ** 0.35 * 0.1)
+          if (p.velocidad < -0.2) salto = Math.max(salto, Math.min(0.55, 0.22 - p.velocidad * p.peso ** 0.35 * 0.12))
           nueva = p.meta
           p.velocidad *= -0.22
         }
@@ -336,11 +345,16 @@ export function crearBarra(lienzo: HTMLCanvasElement) {
         piezas.delete(clave)
       }
     }
-    caida += (-hundido * 420 - caida * 9) * dt
-    hundido += caida * dt
-    if (Math.abs(hundido) > 0.0004 || Math.abs(caida) > 0.004) mueve = true
-    else hundido = caida = 0
-    barra.position.y = EJE_Y + hundido
+    if (salto !== 0 || altura > 0) {
+      salto -= 6 * dt
+      altura += salto * dt
+      if (altura <= 0) {
+        altura = 0
+        salto = salto < -0.12 ? -salto * 0.42 : 0
+      }
+      mueve = true
+    }
+    barra.position.y = EJE_Y + altura
     const metaGiro = estado.abierta ? 1 : 0
     giro = quieto.matches || Math.abs(metaGiro - giro) < 0.002 ? metaGiro : giro + (metaGiro - giro) * Math.min(1, dt * 6)
     if (giro !== metaGiro) mueve = true
@@ -394,8 +408,9 @@ export function crearBarra(lienzo: HTMLCanvasElement) {
         piezas.clear()
         primera = true
       }
+      const previos = desdeCero ? nuevo.puestos : estado.puestos
       estado = nuevo
-      acomodar()
+      acomodar(previos)
       lienzo.dataset.quieto = 'false'
       pedir()
     },

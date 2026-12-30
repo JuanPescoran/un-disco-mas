@@ -37,3 +37,8 @@ export function faltan(antes: readonly number[], despues: readonly number[]): nu
     return false
   })
 }
+
+/** Cierto si un lado se obtiene del otro solo poniendo o sacando discos por la punta. */
+export function soloPorLaPunta(antes: readonly number[], despues: readonly number[]): boolean {
+  return antes.slice(0, despues.length).every((d, i) => d === despues[i])
+}

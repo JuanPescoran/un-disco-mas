@@ -53,7 +53,7 @@ export function Plan({ archivo, ejercicio, cambiar }: Props) {
   )
 
   return (
-    <form key={ejercicio?.id ?? 'vacio'} onSubmit={guardar} noValidate>
+    <form key={`${ejercicio?.id}-${archivo.plan.revision}`} onSubmit={guardar} noValidate>
       <label>Ejercicio<input name="nombre" defaultValue={ejercicio?.nombre} maxLength={80} /></label>
       <div className="rejilla">
         {campo('series', 'Series', ejercicio?.series ?? 3)}

@@ -23,6 +23,11 @@ export function guardar(archivo: Archivo): void {
   localStorage.setItem(CLAVE, escribirArchivo(archivo))
 }
 
+/** Cierto mientras nadie haya cambiado el ejemplo en este equipo. */
+export function intacto(): boolean {
+  return localStorage.getItem(CLAVE) === null
+}
+
 export function olvidar(): void {
   localStorage.removeItem(CLAVE)
 }
