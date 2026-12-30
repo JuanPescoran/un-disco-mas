@@ -116,7 +116,6 @@ describe('proponer', () => {
   it('rechaza datos malos diciendo cuál', () => {
     const e = ejercicio()
     expect(() => proponer(e, [], '2026-02-30')).toThrow('hoy')
-    expect(() => proponer(e, una(e, [8]), '2026-03-01')).toThrow('posterior')
     expect(() => proponer({ ...e, cargaActual: 61 }, [], hoy)).toThrow('no se puede armar')
     expect(() => proponer({ ...e, repeticionesMaximas: 5 }, [], hoy)).toThrow('repeticionesMaximas')
     expect(() => proponer(e, [{ ...una(e, [8])[0] as Sesion, repeticiones: [-1] }], hoy)).toThrow('repeticiones[0]')

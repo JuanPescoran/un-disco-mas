@@ -148,3 +148,24 @@ describe('ejemplo', () => {
     )
   })
 })
+
+describe('fechas futuras', () => {
+  const futura = (dolor: boolean) => con(con(plan(), '2026-03-09', [8, 8, 8]), '9999-12-31', [1, 1, 1], dolor)
+
+  it('no bloquean la propuesta y se avisa', () => {
+    const p = proponerEnPlan(futura(false), 'sentadilla', hoy)
+    expect(p).toMatchObject({ accion: 'SUBIR', carga: 62.5 })
+    expect(p.aviso).toContain('9999-12-31')
+  })
+
+  it('si traen dolor, decide el entrenador', () => {
+    expect(proponerEnPlan(futura(true), 'sentadilla', hoy)).toMatchObject({ accion: 'DECIDE_EL_ENTRENADOR', carga: null })
+  })
+
+  it('no dejan la decisión pegada', () => {
+    const a = futura(false)
+    const b = aprobar(a, proponerEnPlan(a, 'sentadilla', hoy), hoy)
+    expect(decisionVigente(b, 'sentadilla', hoy)?.sesionBase?.fecha).toBe('2026-03-09')
+    expect(decisionVigente(con(b, '2026-03-11', [7, 7, 7]), 'sentadilla', '2026-03-11')).toBeNull()
+  })
+})

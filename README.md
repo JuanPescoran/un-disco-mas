@@ -54,6 +54,7 @@ El 1RM estimado se calcula con dos fórmulas a la vista: Epley, `carga × (1 + r
 - No es consejo médico. No trata dietas ni peso corporal, y no está pensado para menores ni para personas lesionadas.
 - Nadie lo ha probado todavía con un entrenador y sus alumnos.
 - Los planes van en kilos, en múltiplos de 0,005 kg.
+- Las sesiones con fecha posterior a hoy no se usan y se avisa; si una trae dolor, decide el entrenador.
 - Un archivo es el plan de un solo alumno: cada alumno necesita un plan con su propio identificador.
 - Una sesión por ejercicio y por día; registrar otra vez la corrige.
 - El dolor frena la propuesta del ejercicio donde se anotó, mientras esa sea su última sesión. No frena los demás ejercicios.

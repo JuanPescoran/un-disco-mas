@@ -1,5 +1,5 @@
 import { armar, cargasPosibles } from './discos'
-import { fallar, num } from './errores'
+import { num } from './errores'
 import { sesionesVigentes } from './sesiones'
 import type { Accion, Ejercicio, Propuesta, Regla, Sesion, Umbrales } from './tipos'
 import * as validar from './validacion'
@@ -71,14 +71,15 @@ export function proponer(
   const e = validar.ejercicio(ejercicio)
   validar.fecha(hoy, 'hoy')
   const u = validar.umbrales(umbrales)
-  const propias = sesionesVigentes(
+  const todas = sesionesVigentes(
     validar.lista(historial, 'historial', 20000).map((s, i) => validar.sesion(s, `historial[${i}]`)),
-  )
-    .filter((s) => s.ejercicioId === e.id)
+  ).filter((s) => s.ejercicioId === e.id)
+  const propias = todas.filter((s) => s.fecha <= hoy)
+  const futuras = todas.slice(propias.length)
+  const avisoFuturas = futuras.length
+    ? `No se usaron sesiones con fecha posterior a hoy (${futuras.map((s) => s.fecha).join(', ')}); revisa la fecha del equipo.`
+    : null
   const ultima = propias.at(-1) ?? null
-  if (ultima && ultima.fecha > hoy) {
-    fallar('hoy', `hay una sesión del ${ultima.fecha}, posterior a ${hoy}; revisa la fecha del equipo o de la sesión`)
-  }
   const dias = ultima ? validar.diasEntre(ultima.fecha, hoy) : null
   let fallos = 0
   for (let i = propias.length - 1; i >= 0; i--) {
@@ -109,12 +110,16 @@ export function proponer(
       fallosSeguidos: fallos,
       cambioPorcentual: carga === null ? null : ((carga - e.cargaActual) / e.cargaActual) * 100,
     },
-    aviso: extra.aviso ?? null,
+    aviso: [extra.aviso, avisoFuturas].filter(Boolean).join(' ') || null,
   })
   const decide = (regla: Regla, motivo: string, aviso?: string) =>
     proponerCarga('DECIDE_EL_ENTRENADOR', null, regla, motivo, aviso ? { aviso } : {})
   const actual = `${num(e.cargaActual)} kg`
 
+  const dolorFuturo = futuras.find((s) => s.dolor)
+  if (dolorFuturo) {
+    return decide(REGLAS.dolor, `Se anotó dolor con fecha ${dolorFuturo.fecha}.`, AVISO_DOLOR)
+  }
   if (!ultima || dias === null) {
     return proponerCarga('REPETIR', e.cargaActual, REGLAS.sinSesiones, `Aún no hay sesiones: se empieza con ${actual}.`)
   }
