@@ -66,12 +66,12 @@ def recorrer(navegador, base, ancho, alto, capturas):
 
     pagina.get_by_role('button', name='Corregir').click()
     pagina.get_by_role('button', name='Guardar mi carga').click()
-    expect(pagina.get_by_role('dialog').get_by_role('alert')).to_contain_text('motivo')
+    expect(pagina.get_by_role('dialog').get_by_role('alert')).to_contain_text('Motivo')
     pagina.get_by_label('Motivo').fill('<img src=x onerror=alert(1)>')
     pagina.get_by_role('button', name='Guardar mi carga').click()
     assert pagina.locator('main img').count() == 0, 'el texto de la persona se pintó como HTML'
 
-    pagina.get_by_role('button', name='Alumno').click()
+    pagina.get_by_role('button', name='Alumno', exact=True).click()
     sin_desborde('alumno')
     quieta(pagina)
     foto('alumno-inicio')
@@ -88,7 +88,7 @@ def recorrer(navegador, base, ancho, alto, capturas):
     expect(pagina.get_by_role('status')).to_contain_text('8-8-8')
 
     pagina.get_by_role('button', name='Remo con barra').click()
-    pagina.get_by_role('button', name='Entrenador').click()
+    pagina.get_by_role('button', name='Entrenador', exact=True).click()
     expect(pagina.get_by_role('alert').first).to_contain_text('profesional de salud')
     sin_desborde('dolor')
     foto('dolor')
@@ -99,7 +99,29 @@ def recorrer(navegador, base, ancho, alto, capturas):
     assert exportado['formato'] == 'un-disco-mas'
     selector = pagina.locator('input[type=file]')
     selector.set_input_files({'name': 'malo.json', 'mimeType': 'application/json', 'buffer': b'{'})
-    expect(pagina.get_by_role('alert').filter(has_text='JSON')).to_be_visible()
+    expect(pagina.get_by_role('alert').filter(has_text='dañado')).to_be_visible()
+
+    def mandar(datos):
+        selector.set_input_files({'name': 'llega.json', 'mimeType': 'application/json', 'buffer': json.dumps(datos).encode()})
+
+    del_alumno = json.loads(json.dumps(exportado))
+    del_alumno['plan']['ejercicios'][0]['cargaActual'] = 100
+    pagina.get_by_role('button', name='Importar lo de mi alumno').scroll_into_view_if_needed()
+    mandar(del_alumno)
+    expect(pagina.get_by_role('status')).to_contain_text('se ignoró')
+
+    cruzado = json.loads(json.dumps(exportado))
+    cruzado['plan']['ejercicios'][0]['cargaActual'] = 65
+    cruzado['plan']['anteriores'] = []
+    with pagina.expect_file_chooser() as elector:
+        pagina.get_by_role('button', name='Importar de mi otro equipo').click()
+    elector.value.set_files({'name': 'otro.json', 'mimeType': 'application/json', 'buffer': json.dumps(cruzado).encode()})
+    cruce = pagina.get_by_role('dialog', name='Los dos planes cambiaron por separado')
+    expect(cruce).to_contain_text('65 kg')
+    sin_desborde('planes cruzados')
+    foto('cruce')
+    cruce.get_by_role('button', name='Usar el del archivo').click()
+    expect(pagina.get_by_role('status')).to_contain_text('Quedó el plan del archivo')
 
     pagina.on('dialog', lambda d: d.accept())
     pagina.get_by_role('button', name='Empezar mi plan').click()

@@ -93,7 +93,7 @@ nav button[aria-current] { background: var(--azul); color: #fff; }
 .version button { width: 100%; }
 dialog h3 { margin: 0; font-size: 18px; }
 dialog > * + * { margin-top: 10px; }
-mark { background: #ffe08a; color: inherit; }
+
 .alerta { color: var(--rojo); background: #fff1ee; border-radius: 10px; padding: 8px 10px; font-weight: 650; }
 .ficha { display: flex; flex-direction: column; gap: 6px; }
 .ficha h2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
