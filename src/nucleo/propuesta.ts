@@ -39,7 +39,7 @@ function fallo(s: Sesion): boolean {
 }
 
 function alMaximo(s: Sesion): boolean {
-  return s.repeticiones.length >= s.pedido.series && hechas(s).every((r) => r >= s.pedido.repeticionesMaximas)
+  return hechas(s).every((r) => r >= s.pedido.repeticionesMaximas)
 }
 
 function mismoPedido(s: Sesion, e: Ejercicio): boolean {
