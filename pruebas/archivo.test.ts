@@ -169,3 +169,24 @@ describe('fechas futuras', () => {
     expect(decisionVigente(con(b, '2026-03-11', [7, 7, 7]), 'sentadilla', '2026-03-11')).toBeNull()
   })
 })
+
+describe('contadores al tope', () => {
+  const tope = 1_000_000
+
+  it('un número de decisión o una revisión al tope no impiden decidir ni exportar', () => {
+    const limpio = con(plan(), '2026-03-09', [8, 8, 8])
+    const b = aprobar(limpio, proponerEnPlan(limpio, 'sentadilla', hoy), hoy)
+    const a: Archivo = { ...b, plan: { ...b.plan, revision: tope }, decisiones: [{ ...b.decisiones[0]!, numero: tope }] }
+    const c = corregir(a, proponerEnPlan(a, 'sentadilla', hoy), hoy, 60, 'x')
+    expect(() => escribirArchivo(c)).not.toThrow()
+    expect(c.decisiones).toHaveLength(2)
+  })
+
+  it('una versión de sesión al tope todavía se puede corregir', () => {
+    const a = con(plan(), '2026-03-09', [8, 8, 8])
+    const lleno = { ...a, sesiones: [{ ...a.sesiones[0]!, version: tope }] }
+    const b = con(lleno, '2026-03-09', [8, 8, 5])
+    expect(b.sesiones).toMatchObject([{ version: tope, repeticiones: [8, 8, 5] }])
+    expect(() => escribirArchivo(b)).not.toThrow()
+  })
+})

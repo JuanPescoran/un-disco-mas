@@ -45,7 +45,7 @@ function anotar(archivo: Archivo, vista: Propuesta, hoy: string, carga: number, 
   const ejercicio = buscar(archivo, vista.ejercicioId)
   armar(carga, ejercicio.barra, ejercicio.discos)
   const decision: Decision = {
-    numero: Math.max(0, ...archivo.decisiones.map((d) => d.numero)) + 1,
+    numero: validar.siguiente(archivo.decisiones.reduce((n, d) => Math.max(n, d.numero), 0)),
     ejercicioId: ejercicio.id,
     fecha: validar.fecha(hoy, 'hoy'),
     tipo: motivo === null ? 'APROBADA' : 'CORREGIDA',

@@ -11,7 +11,7 @@ function plan(v: unknown): Plan {
   const o = validar.objeto(v, 'plan', ['id', 'nombre', 'revision', 'umbrales', 'ejercicios'])
   validar.texto(o.id, 'plan.id', 80)
   validar.texto(o.nombre, 'plan.nombre', 80)
-  validar.entero(o.revision, 'plan.revision', 1, 1_000_000)
+  validar.entero(o.revision, 'plan.revision', 1, validar.TOPE)
   validar.umbrales(o.umbrales, 'plan.umbrales')
   const ids = new Set<string>()
   validar.lista(o.ejercicios, 'plan.ejercicios', 50).forEach((e, i) => {
@@ -25,7 +25,7 @@ function plan(v: unknown): Plan {
 function decision(v: unknown, dato: string): Decision {
   const o = validar.objeto(v, dato, ['numero', 'ejercicioId', 'fecha', 'tipo', 'carga', 'motivoCorreccion',
     'accionPropuesta', 'cargaPropuesta', 'motivoPropuesta', 'regla', 'sesionBase'])
-  validar.entero(o.numero, `${dato}.numero`, 1, 1_000_000)
+  validar.entero(o.numero, `${dato}.numero`, 1, validar.TOPE)
   validar.texto(o.ejercicioId, `${dato}.ejercicioId`, 80)
   validar.fecha(o.fecha, `${dato}.fecha`)
   if (o.tipo !== 'APROBADA' && o.tipo !== 'CORREGIDA') fallar(`${dato}.tipo`, 'debe ser APROBADA o CORREGIDA')
@@ -41,7 +41,7 @@ function decision(v: unknown, dato: string): Decision {
   if (o.sesionBase !== null) {
     const base = validar.objeto(o.sesionBase, `${dato}.sesionBase`, ['fecha', 'version'])
     validar.fecha(base.fecha, `${dato}.sesionBase.fecha`)
-    validar.entero(base.version, `${dato}.sesionBase.version`, 1, 1000)
+    validar.entero(base.version, `${dato}.sesionBase.version`, 1, validar.TOPE)
   }
   return v as Decision
 }
@@ -118,7 +118,7 @@ export function nuevoArchivo(id: string, nombre: string, ejercicios: Ejercicio[]
 
 /** Guarda un cambio del entrenador en el plan y sube su revisión. */
 export function cambiarPlan(archivo: Archivo, cambios: Partial<Pick<Plan, 'nombre' | 'umbrales' | 'ejercicios'>>): Archivo {
-  return revisarArchivo({ ...archivo, plan: { ...archivo.plan, ...cambios, revision: archivo.plan.revision + 1 } })
+  return revisarArchivo({ ...archivo, plan: { ...archivo.plan, ...cambios, revision: validar.siguiente(archivo.plan.revision) } })
 }
 
 /**
