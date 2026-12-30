@@ -4,6 +4,8 @@ Propone la próxima carga de cada ejercicio, con su motivo y sus datos, para un 
 
 ![La barra cargada en el gimnasio, con la propuesta de 62.5 kg por aprobar](docs/captura.png)
 
+[Demo](https://juanpescoran.github.io/un-disco-mas/) · **In English:** a strength coach's assistant. It compares what was prescribed with what was lifted and proposes the next load with its reason; nothing changes until the coach approves it. It only suggests loads you can build with the plates you own. TypeScript, works offline, 3D barbell with three.js. Files travel by hand, so an athlete's file can add sessions but never change the plan.
+
 Nació de un proyecto universitario en grupo. Esta versión está escrita desde cero.
 
 ## Cómo probarlo
