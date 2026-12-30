@@ -190,3 +190,18 @@ describe('contadores al tope', () => {
     expect(() => escribirArchivo(b)).not.toThrow()
   })
 })
+
+describe('topes de lectura', () => {
+  const finos = (i: number) => Array.from({ length: 20 }, (_, k) => ({ peso: ((200 + k * 37 - (k === 0 ? i : 0)) * 5) / 1000, pares: 5 }))
+
+  it('rechaza enseguida un juego de discos con demasiadas combinaciones', () => {
+    const base = plan()
+    const a = {
+      ...base,
+      plan: { ...base.plan, ejercicios: Array.from({ length: 50 }, (_, i) => ejercicio({ id: `e${i}`, cargaActual: 20, discos: finos(i) })) },
+    }
+    const antes = performance.now()
+    expect(() => leerArchivo(JSON.stringify(a))).toThrow('combinaciones')
+    expect(performance.now() - antes).toBeLessThan(1000)
+  })
+})

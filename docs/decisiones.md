@@ -4,7 +4,7 @@
 - **Qué:** React 19 y react-dom para la pantalla; Vite 8, `@vitejs/plugin-react`, TypeScript, Vitest 5, fast-check y los tipos de React para desarrollar. **Por qué:** es la base acordada. **Descartado:** librerías de validación y de fechas; alcanzan unas funciones.
 
 ## Cargas en gramos enteros
-- **Qué:** se suma en gramos, con paso de 5 g; hasta 20 tipos de disco, 100 pares y 1000 kg. **Por qué:** sin errores de decimales y con un cálculo acotado. **Descartado:** sumar kilos con decimales.
+- **Qué:** se suma en gramos, con paso de 5 g; hasta 20 tipos de disco, 100 pares, 4000 combinaciones y 1000 kg. **Por qué:** sin errores de decimales y con un cálculo acotado. **Descartado:** sumar kilos con decimales.
 
 ## Barra y discos en cada ejercicio
 - **Qué:** cada ejercicio lleva su barra y sus discos. **Por qué:** `proponer` no necesita nada más y hay barras distintas. **Descartado:** un solo juego por plan.
