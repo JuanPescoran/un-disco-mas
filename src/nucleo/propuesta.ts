@@ -83,7 +83,7 @@ export function proponer(
   let fallos = 0
   for (let i = propias.length - 1; i >= 0; i--) {
     const s = propias[i] as Sesion
-    if (!fallo(s) || s.carga !== e.cargaActual || s.pedido.carga !== e.cargaActual) break
+    if (!fallo(s) || s.carga !== e.cargaActual || !mismoPedido(s, e)) break
     fallos++
   }
 

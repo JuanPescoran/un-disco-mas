@@ -155,3 +155,21 @@ describe('proponer', () => {
     )
   })
 })
+
+describe('conteo de fallos', () => {
+  const e = ejercicio()
+  const con = (previo: Ejercicio, dolorSegundo = false) => {
+    let h = registrarSesion([], previo, { fecha: '2026-03-01', carga: previo.cargaActual, repeticiones: [1, 1, 1], dolor: false })
+    h = registrarSesion(h, previo, { fecha: '2026-03-04', carga: previo.cargaActual, repeticiones: [1, 1, 1], dolor: dolorSegundo })
+    return registrarSesion(h, e, { fecha: '2026-03-09', carga: 60, repeticiones: [5, 5, 5], dolor: false })
+  }
+
+  it.each([
+    ['la carga', { cargaActual: 62.5 }],
+    ['las series', { series: 5 }],
+    ['el mínimo', { repeticionesMinimas: 5 }],
+    ['el máximo', { repeticionesMaximas: 10 }],
+  ])('empieza de nuevo si cambia %s', (_, cambio) => {
+    expect(proponer(e, con(ejercicio(cambio)), hoy)).toMatchObject({ accion: 'REPETIR', datos: { fallosSeguidos: 1 } })
+  })
+})
