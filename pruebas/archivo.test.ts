@@ -1,6 +1,6 @@
 import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
-import { escribirArchivo, juntar, leerArchivo, nuevoArchivo } from '../src/nucleo/archivo'
+import { cambiarPlan, escribirArchivo, juntar, leerArchivo, nuevoArchivo } from '../src/nucleo/archivo'
 import { aprobar, corregir, decisionVigente, proponerEnPlan } from '../src/nucleo/decisiones'
 import { registrarSesion } from '../src/nucleo/sesiones'
 import type { Archivo } from '../src/nucleo/tipos'
@@ -109,7 +109,6 @@ describe('archivos', () => {
     expect(malo((a) => (a.extra = 1))).toThrow('archivo.extra')
     expect(malo((a) => delete a.plan.umbrales)).toThrow('plan.umbrales')
     expect(malo((a) => (a.sesiones[0].dolor = 'no'))).toThrow('sesiones[0].dolor')
-    expect(malo((a) => (a.sesiones[0].ejercicioId = 'otro'))).toThrow('no está en el plan')
     expect(malo((a) => a.plan.ejercicios.push(a.plan.ejercicios[0]))).toThrow('repetido')
     expect(malo((a) => (a.plan.ejercicios[0].discos[0].color = 'rojo'))).toThrow('discos[0].color')
   })
@@ -203,5 +202,13 @@ describe('topes de lectura', () => {
     const antes = performance.now()
     expect(() => leerArchivo(JSON.stringify(a))).toThrow('combinaciones')
     expect(performance.now() - antes).toBeLessThan(1000)
+  })
+})
+
+describe('quitar un ejercicio', () => {
+  it('su historial queda guardado y el archivo sigue siendo válido', () => {
+    const a = con(plan(), '2026-03-09', [8, 8, 8])
+    const b = cambiarPlan(a, { ejercicios: [] })
+    expect(leerArchivo(escribirArchivo(b)).sesiones).toHaveLength(1)
   })
 })

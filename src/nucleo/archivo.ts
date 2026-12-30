@@ -65,15 +65,8 @@ export function revisarArchivo(v: unknown): Archivo {
   const o = validar.objeto(v, 'archivo', ['formato', 'version', 'ejemplo', 'plan', 'sesiones', 'decisiones'])
   validar.booleano(o.ejemplo, 'ejemplo')
   const datos = plan(o.plan)
-  const ids = new Set(datos.ejercicios.map((e) => e.id))
-  const conEjercicio = <T extends { ejercicioId: string }>(x: T, dato: string): T => {
-    if (!ids.has(x.ejercicioId)) fallar(`${dato}.ejercicioId`, `«${x.ejercicioId}» no está en el plan; agrega ese ejercicio antes de borrar su historial`)
-    return x
-  }
-  const sesiones = validar.lista(o.sesiones, 'sesiones', 20000)
-    .map((s, i) => conEjercicio(validar.sesion(s, `sesiones[${i}]`), `sesiones[${i}]`))
-  const decisiones = validar.lista(o.decisiones, 'decisiones', 20000)
-    .map((d, i) => conEjercicio(decision(d, `decisiones[${i}]`), `decisiones[${i}]`))
+  const sesiones = validar.lista(o.sesiones, 'sesiones', 20000).map((s, i) => validar.sesion(s, `sesiones[${i}]`))
+  const decisiones = validar.lista(o.decisiones, 'decisiones', 20000).map((d, i) => decision(d, `decisiones[${i}]`))
   return {
     formato: 'un-disco-mas',
     version: 1,
