@@ -2,6 +2,8 @@
 
 Propone la próxima carga de cada ejercicio, con su motivo y sus datos, para un entrenador de fuerza con pocos alumnos adultos y sanos; nada cambia hasta que el entrenador aprueba o corrige.
 
+![La barra cargada en el gimnasio, con la propuesta de 62,5 kg por aprobar](docs/captura.png)
+
 Nació de un proyecto universitario en grupo. Esta versión está escrita desde cero.
 
 ## Cómo probarlo
@@ -14,7 +16,20 @@ npm run probar
 npm run dev
 ```
 
-`npm ci` e instalar necesitan internet; la aplicación no hace llamadas mientras se usa. Hoy la pantalla solo muestra en texto las propuestas de un ejemplo inventado (`src/datos/ejemplo.json`). Registrar, aprobar e importar archivos están en el núcleo (`src/nucleo/`), todavía sin botones.
+`npm run dev` muestra la dirección para abrirla. Para probar la versión instalable y sin conexión:
+
+```
+npm run compilar
+npx vite preview
+```
+
+Instalar las dependencias necesita internet; la aplicación no hace llamadas a otros sitios mientras se usa.
+
+Trae un ejemplo inventado, con sus fechas corridas para que la última sesión sea de hace cuatro días.
+
+- **Entrenador:** mira la propuesta de cada ejercicio, con sus datos y su regla; la aprueba o la corrige con un motivo. Arma su plan en «Plan» y exporta el archivo.
+- **Alumno:** importa el archivo, toca cuántas repeticiones hizo, anota la serie y devuelve su archivo.
+- **La barra:** al aprobar, entra el disco que faltaba. Al tocarla se separan los discos de cada lado.
 
 ## El cálculo, con un ejemplo
 
@@ -45,6 +60,15 @@ El 1RM estimado se calcula con dos fórmulas a la vista: Epley, `carga × (1 + r
 
 `npm run probar` corre casos fijos y propiedades con fast-check: toda propuesta se puede armar con los discos que hay, con dolor nunca hay carga y el orden de importación no cambia el resultado en archivos sin conflictos.
 
+La pantalla se recorre con Playwright en 360×640 y 1280×800, sobre la versión compilada: aprobar, corregir, anotar tres series, dolor, exportar, importar un archivo roto, plan nuevo, volver a abrir sin conexión y la barra sin 3D. No corre en CI porque necesita instalar un navegador:
+
+```
+npm run compilar
+python scripts/recorrer.py
+```
+
+Necesita Python con `playwright` y su Chromium.
+
 - Subir entre 2 % y 10 %: ACSM 2009, <https://pubmed.ncbi.nlm.nih.gov/19204579/>. Hay una actualización de 2026 que no se revisó. El ACSM aplica ese aumento cuando se hacen una o dos repeticiones más de las buscadas; aquí basta con que todas las series lleguen al máximo una vez, y eso es una decisión de diseño.
 - Fórmulas de 1RM y su ejemplo: <https://en.wikipedia.org/wiki/One-repetition_maximum>.
 - El tercer fallo, el −10 %, los días sin entrenar, el aviso sobre más de 10 repeticiones y el trato del dolor son decisiones de diseño, no resultados de un estudio.
@@ -53,6 +77,12 @@ El 1RM estimado se calcula con dos fórmulas a la vista: Epley, `carga × (1 + r
 
 - No es consejo médico. No trata dietas ni peso corporal, y no está pensado para menores ni para personas lesionadas.
 - Nadie lo ha probado todavía con un entrenador y sus alumnos.
+- La pantalla solo se probó en Chromium con celular simulado: falta un teléfono de verdad, Safari, Firefox y un lector de pantalla.
+- Los datos viven en el navegador de cada equipo. Si se borran los datos del sitio, se pierden: exporta tu archivo.
+- Para abrir sin conexión hay que haber abierto la aplicación al menos una vez con conexión, desde `https` o `localhost`.
+- La barra en 3D necesita WebGL. Sin él se muestra una barra plana. El dibujo es una ayuda, no está a escala: con muchos discos se adelgazan para que entren.
+- El archivo viaja a mano: nada se sincroniza solo.
+- Los ejercicios son de barra; no hay mancuernas ni máquinas.
 - Los planes van en kilos, en múltiplos de 0,005 kg.
 - Un archivo es el plan de un solo alumno: cada alumno necesita un plan con su propio identificador.
 - Una sesión por ejercicio y por día; registrar otra vez la corrige.
@@ -63,4 +93,4 @@ El 1RM estimado se calcula con dos fórmulas a la vista: Epley, `carga × (1 + r
 
 ## Licencia
 
-MIT. Ver [LICENSE](LICENSE).
+MIT. Ver [LICENSE](LICENSE). La letra Archivo (SIL Open Font License 1.1), three.js y React (MIT) van con sus licencias en [public/licencias.txt](public/licencias.txt).

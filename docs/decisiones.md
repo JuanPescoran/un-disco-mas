@@ -3,6 +3,24 @@
 ## Dependencias
 - **Qué:** React 19 y react-dom para la pantalla; Vite 8, `@vitejs/plugin-react`, TypeScript, Vitest 5, fast-check y los tipos de React para desarrollar. **Por qué:** es la base acordada. **Descartado:** librerías de validación y de fechas; alcanzan unas funciones.
 
+## three.js para la barra
+- **Qué:** `three` 0.188 (MIT), cargado después del primer pintado; `@types/three` para desarrollar. **Por qué:** discos con canto, sombra y número piden 3D de verdad. **Descartado:** dibujar con CSS o SVG (se ve plano) y escribir un trazador propio (más código). Cuesta unos 140 KB comprimidos.
+
+## Letra Archivo
+- **Qué:** `@fontsource-variable/archivo` dentro del repositorio. **Por qué:** números firmes y legibles, y se ve igual sin conexión. **Descartado:** la letra del sistema.
+
+## Service worker propio
+- **Qué:** un complemento de Vite escribe `sw.js` con la lista de lo compilado. **Por qué:** abrir sin conexión sin dependencia nueva. **Descartado:** `vite-plugin-pwa`.
+
+## Ejemplo con fechas corridas
+- **Qué:** la pantalla corre las fechas del ejemplo; el archivo y el núcleo no cambian. **Por qué:** con fechas fijas todo acabaría en «decide el entrenador». **Descartado:** fijar la fecha de hoy.
+
+## Importar
+- **Qué:** un archivo del mismo plan se junta; de otro plan, reemplaza y antes pregunta si hay un plan propio. El ejemplo sin tocar se reemplaza. **Por qué:** no duplicar ni perder sin avisar.
+
+## Node en las pruebas
+- **Qué:** `@types/node` 22 para desarrollar. **Por qué:** el complemento de publicación usa `node:fs`.
+
 ## Cargas en gramos enteros
 - **Qué:** se suma en gramos, con paso de 5 g; hasta 20 tipos de disco, 100 pares y 1000 kg. **Por qué:** sin errores de decimales y con un cálculo acotado. **Descartado:** sumar kilos con decimales.
 
