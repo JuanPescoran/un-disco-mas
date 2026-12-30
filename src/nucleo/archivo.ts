@@ -86,6 +86,7 @@ export function revisarArchivo(v: unknown): Archivo {
 
 /** Lee el texto de un archivo importado, con validación estricta. */
 export function leerArchivo(texto: string): Archivo {
+  if (typeof texto !== 'string') fallar('archivo', 'no llegó el contenido; elige el archivo otra vez')
   if (texto.length > MAXIMO_CARACTERES) fallar('archivo', 'pesa demasiado para ser de Un disco más')
   let datos: unknown
   try {

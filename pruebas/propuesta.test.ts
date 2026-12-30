@@ -31,6 +31,20 @@ describe('proponer', () => {
     expect(proponer(diez, una(diez, [8, 8, 8]), hoy)).toMatchObject({ accion: 'SUBIR', carga: 55 })
   })
 
+  it('salta las cargas que suben menos de 2 %', () => {
+    const e = ejercicio({ discos: [...ejercicio().discos, { peso: 0.25, pares: 1 }] })
+    expect(proponer(e, una(e, [8, 8, 8]), hoy)).toMatchObject({ accion: 'SUBIR', carga: 62.5 })
+  })
+
+  it('con otra carga o sin datos del registro, dice qué falta', () => {
+    expect(() => registrarSesion([], ejercicio(), undefined as never)).toThrow('registro')
+  })
+
+  it('no sube si el primer salto es de 11 %', () => {
+    const e = ejercicio({ cargaActual: 50, discos: [{ peso: 15, pares: 1 }, { peso: 2.75, pares: 1 }] })
+    expect(proponer(e, una(e, [8, 8, 8]), hoy)).toMatchObject({ accion: 'SUMAR_REPETICIONES', carga: 50 })
+  })
+
   it('sin discos más pesados no sube', () => {
     const e = ejercicio({ cargaActual: 20, discos: [] })
     expect(proponer(e, una(e, [8, 8, 8]), hoy)).toMatchObject({ accion: 'SUMAR_REPETICIONES', carga: 20 })

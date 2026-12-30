@@ -44,6 +44,7 @@ export interface Registro {
 /** Crea la sesión con lo que se pedía ese día. Registrar otra vez el mismo día la corrige con una versión nueva. */
 export function registrarSesion(sesiones: readonly Sesion[], ejercicio: Ejercicio, registro: Registro): Sesion[] {
   const e = validar.ejercicio(ejercicio)
+  validar.objeto(registro, 'registro', ['fecha', 'carga', 'repeticiones', 'dolor'])
   const anterior = sesionesVigentes(sesiones).find((s) => s.ejercicioId === e.id && s.fecha === registro.fecha)
   const nueva = validar.sesion({
     ejercicioId: e.id,
