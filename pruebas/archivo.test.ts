@@ -68,33 +68,105 @@ describe('archivos', () => {
     expect(leerArchivo(escribirArchivo(a))).toEqual(a)
   })
 
+  const delAlumno = (propio: Archivo, recibido: Archivo) => juntar(propio, recibido, 'alumno', hoy)
+  const delEntrenador = (propio: Archivo, recibido: Archivo, elegir?: 'propio' | 'recibido') =>
+    juntar(propio, recibido, 'entrenador', hoy, elegir)
+  const decidir = (a: Archivo, id = 'sentadilla') => aprobar(a, proponerEnPlan(a, id, hoy), hoy)
+
   it('juntar dos veces no duplica sesiones', () => {
     const a = plan()
     const alumno = con(a, '2026-03-09', [8, 8, 8])
-    const una = juntar(a, alumno)
-    expect(juntar(una, alumno).sesiones).toHaveLength(1)
+    const una = delAlumno(a, alumno).archivo!
+    expect(delAlumno(una, alumno).archivo!.sesiones).toHaveLength(1)
   })
 
-  it('el plan aprobado gana al que devuelve el alumno', () => {
+  it('del archivo del alumno solo entran sesiones, y lo dice', () => {
+    const base = plan()
+    const falso = structuredClone(decidir(con(base, '2026-03-09', [8, 8, 8])))
+    falso.plan.revision = 999999
+    falso.plan.ejercicios[0]!.cargaActual = 105
+    const r = delAlumno(base, falso)
+    expect(r.archivo!.plan).toEqual(base.plan)
+    expect(r.archivo!.decisiones).toEqual([])
+    expect(r.archivo!.sesiones).toHaveLength(1)
+    expect(r.avisos.join(' ')).toMatch(/plan.*ignoró.*1 decisión/)
+  })
+
+  it('el alumno recibe plan y decisiones sin que le pisen sus sesiones', () => {
     const enviado = con(plan(), '2026-03-09', [8, 8, 8])
-    const entrenador = aprobar(enviado, proponerEnPlan(enviado, 'sentadilla', hoy), hoy)
-    for (const junto of [juntar(entrenador, enviado), juntar(enviado, entrenador)]) {
-      expect(junto.plan.ejercicios[0]!.cargaActual).toBe(62.5)
-      expect(junto.decisiones).toHaveLength(1)
+    const entrenador = decidir(enviado)
+    const alumno = con(plan(), '2026-03-09', [8, 8, 5])
+    const r = delEntrenador(alumno, entrenador)
+    expect(r.archivo!.plan.ejercicios[0]!.cargaActual).toBe(62.5)
+    expect(r.archivo!.decisiones).toHaveLength(1)
+    expect(r.archivo!.sesiones).toEqual(alumno.sesiones)
+    expect(r.avisos.join(' ')).toContain('tus sesiones')
+  })
+
+  it('un archivo viejo del entrenador no deshace el plan nuevo', () => {
+    const enviado = con(plan(), '2026-03-09', [8, 8, 8])
+    const r = delEntrenador(decidir(enviado), enviado)
+    expect(r.archivo!.plan.ejercicios[0]!.cargaActual).toBe(62.5)
+    expect(r.avisos.join(' ')).toContain('anterior')
+  })
+
+  it('dos ediciones cruzadas se muestran y se elige, con cualquier revisión', () => {
+    let base = nuevoArchivo('p', 'p', ['a', 'b', 'c'].map((id) => ejercicio({ id })))
+    for (const e of base.plan.ejercicios) {
+      base = { ...base, sesiones: registrarSesion(base.sesiones, e, { fecha: '2026-03-09', carga: 60, repeticiones: [8, 8, 8], dolor: false }) }
     }
+    const uno = decidir(decidir(base, 'a'), 'b')
+    const dos = decidir(base, 'c')
+    const duda = delEntrenador(uno, dos)
+    expect(duda.archivo).toBeNull()
+    expect(duda.conflicto).toEqual({ propio: uno.plan, recibido: dos.plan })
+    const cargas = (a: Archivo) => a.plan.ejercicios.map((e) => e.cargaActual)
+    const mio = delEntrenador(uno, dos, 'propio').archivo!
+    expect(cargas(mio)).toEqual([62.5, 62.5, 60])
+    expect(mio.decisiones).toEqual(uno.decisiones)
+    const suyo = delEntrenador(uno, dos, 'recibido').archivo!
+    expect(cargas(suyo)).toEqual([60, 60, 62.5])
+    expect(delEntrenador(mio, dos).archivo!.plan).toEqual(mio.plan)
+    expect(delEntrenador(suyo, uno).archivo!.plan).toEqual(suyo.plan)
+  })
+
+  it('con tres archivos el orden no decide si hay conflicto', () => {
+    const base = plan()
+    const a = cambiarPlan(base, { nombre: 'A' })
+    const b = cambiarPlan(base, { nombre: 'B' })
+    const c = cambiarPlan(a, { nombre: 'C' })
+    expect(delEntrenador(delEntrenador(a, c).archivo!, b).archivo).toBeNull()
+    expect(delEntrenador(a, b).archivo).toBeNull()
+  })
+
+  it('los mismos discos en otro orden son el mismo plan', () => {
+    const a = plan()
+    const otro = structuredClone(a)
+    otro.plan.ejercicios[0]!.discos.reverse()
+    expect(delEntrenador(a, otro).conflicto).toBeNull()
+  })
+
+  it('aparta las sesiones con fecha futura y lo dice', () => {
+    const r = delAlumno(plan(), con(plan(), '9999-12-31', [8, 8, 8]))
+    expect(r.archivo!.sesiones).toEqual([])
+    expect(r.avisos.join(' ')).toContain('9999-12-31')
+  })
+
+  it('pide saber de quién viene', () => {
+    expect(() => juntar(plan(), plan(), undefined as never, hoy)).toThrow('origen')
   })
 
   it('una corrección del alumno reemplaza a la anterior', () => {
     const primero = con(plan(), '2026-03-09', [8, 8, 8])
     const corregido = con(primero, '2026-03-09', [8, 8, 5])
-    const junto = juntar(corregido, primero)
+    const junto = delAlumno(corregido, primero).archivo!
     expect(proponerEnPlan(junto, 'sentadilla', hoy).accion).toBe('REPETIR')
   })
 
   it('dos versiones iguales en número y distintas en datos no se mezclan en silencio', () => {
     const a = con(plan(), '2026-03-09', [8, 8, 8])
     const b = con(plan(), '2026-03-09', [8, 8, 7])
-    expect(() => juntar(a, b)).toThrow('dos versiones')
+    expect(() => delAlumno(a, b)).toThrow('dos versiones')
   })
 
   it('rechaza lo que no es válido diciendo qué es', () => {
@@ -113,9 +185,8 @@ describe('archivos', () => {
     expect(malo((a) => (a.plan.ejercicios[0].discos[0].color = 'rojo'))).toThrow('discos[0].color')
   })
 
-  it('no junta planes distintos ni ediciones paralelas', () => {
-    expect(() => juntar(plan(), nuevoArchivo('plan-2', 'Otro'))).toThrow('planes distintos')
-    expect(() => juntar(plan(), nuevoArchivo('plan-1', 'Fuerza', [ejercicio({ series: 4 })]))).toThrow('por separado')
+  it('no junta planes distintos', () => {
+    expect(() => delAlumno(plan(), nuevoArchivo('plan-2', 'Otro'))).toThrow('planes distintos')
   })
 
   it('el orden de importación no cambia el resultado', () => {
@@ -130,9 +201,10 @@ describe('archivos', () => {
           ...completo,
           sesiones: completo.sesiones.filter((_, i) => indices.includes(i)),
         })) as [Archivo, Archivo, Archivo]
-        const esperado = escribirArchivo(juntar(juntar(a, b), c))
-        expect(escribirArchivo(juntar(juntar(c, a), b))).toBe(esperado)
-        expect(escribirArchivo(juntar(b, juntar(c, a)))).toBe(esperado)
+        const todos = (orden: Archivo[]) => escribirArchivo(orden.reduce((x, y) => delAlumno(x, y).archivo!, plan()))
+        const esperado = todos([a, b, c])
+        expect(todos([c, a, b])).toBe(esperado)
+        expect(todos([b, c, a])).toBe(esperado)
       }),
     )
   })

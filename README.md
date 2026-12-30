@@ -43,7 +43,7 @@ El 1RM estimado se calcula con dos fórmulas a la vista: Epley, `carga × (1 + r
 
 ## Cómo se comprobó
 
-`npm run probar` corre casos fijos y propiedades con fast-check: toda propuesta se puede armar con los discos que hay, con dolor nunca hay carga y el orden de importación no cambia el resultado en archivos sin conflictos.
+`npm run probar` corre casos fijos y propiedades con fast-check: toda propuesta se puede armar con los discos que hay, con dolor nunca hay carga y el orden en que se importan los archivos del alumno no cambia el resultado si no hay conflictos.
 
 - Subir entre 2 % y 10 %: ACSM 2009, <https://pubmed.ncbi.nlm.nih.gov/19204579/>. Hay una actualización de 2026 que no se revisó. El ACSM aplica ese aumento cuando se hacen una o dos repeticiones más de las buscadas; aquí basta con que todas las series lleguen al máximo una vez, y eso es una decisión de diseño.
 - Fórmulas de 1RM y su ejemplo: <https://en.wikipedia.org/wiki/One-repetition_maximum>.
@@ -59,8 +59,10 @@ El 1RM estimado se calcula con dos fórmulas a la vista: Epley, `carga × (1 + r
 - Un archivo es el plan de un solo alumno: cada alumno necesita un plan con su propio identificador.
 - Una sesión por ejercicio y por día; registrar otra vez la corrige.
 - El dolor frena la propuesta del ejercicio donde se anotó, mientras esa sea su última sesión. No frena los demás ejercicios.
-- Los archivos no van firmados ni cifrados. La aplicación solo agrega decisiones, pero quien abra el JSON con un editor puede cambiarlo.
-- Si el plan se edita por separado en dos equipos, no se mezcla: se avisa y hay que quedarse con uno.
+- Los archivos no van firmados ni cifrados: no se comprueba quién los envía. El alumno puede escribir en su archivo las sesiones que quiera, y quien abra un JSON con un editor puede cambiarlo.
+- Al juntar archivos hay que decir quién lo envía. Del alumno solo entran sesiones. Del entrenador entran plan y decisiones, y las sesiones propias no se pisan.
+- Si el plan se edita por separado en dos equipos, no se mezcla: se muestran los dos y se elige uno.
+- El plan recuerda sus últimas 200 revisiones; una copia más antigua que eso se trata como edición aparte.
 - Con pocos discos, bajar 10 % puede terminar siendo bastante más de 10 %; el motivo muestra la carga a la que queda.
 
 ## Licencia

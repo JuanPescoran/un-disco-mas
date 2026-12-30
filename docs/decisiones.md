@@ -34,4 +34,10 @@
 - **Qué:** `aprobar` y `corregir` reciben la propuesta que se mostró y la recalculan. **Por qué:** no aprobar algo que ya cambió. **Descartado:** aceptar la propuesta tal como llega.
 
 ## Juntar archivos
-- **Qué:** una sesión se identifica por ejercicio, fecha y versión; vale la versión más alta y dos datos distintos con la misma se rechazan. Del plan vale la revisión más alta. **Por qué:** importar en cualquier orden y repetido da lo mismo. **Descartado:** que gane el último archivo importado.
+- **Qué:** quien llama dice de quién viene. Del alumno entran sesiones; del entrenador, plan y decisiones, sin pisar las sesiones del alumno. **Por qué:** el archivo del alumno no puede cambiar cargas ni fabricar aprobaciones. **Descartado:** que gane la revisión más alta.
+
+## Planes cruzados
+- **Qué:** cada plan guarda la huella de sus revisiones anteriores. Si ninguno de los dos salió del otro, se devuelven ambos y se elige; las decisiones del que se descarta no se agregan, y las propias nunca se borran. **Por qué:** el número de revisión no dice quién salió de quién. **Descartado:** mezclar ejercicio por ejercicio.
+
+## Sesiones
+- **Qué:** una sesión se identifica por ejercicio, fecha y versión; vale la versión más alta y dos datos distintos del alumno con la misma se rechazan. **Por qué:** importar repetido o en otro orden da lo mismo.

@@ -2,7 +2,8 @@ import { fallar } from './errores'
 import type { Ejercicio, Sesion } from './tipos'
 import * as validar from './validacion'
 
-function canonica(s: Sesion): string {
+/** Texto que identifica el contenido de una sesión, para compararlas. */
+export function canonica(s: Sesion): string {
   const { carga, series, repeticionesMinimas, repeticionesMaximas } = s.pedido
   return JSON.stringify([s.fecha, s.ejercicioId, s.version, s.carga, s.repeticiones, s.dolor,
     carga, series, repeticionesMinimas, repeticionesMaximas])
