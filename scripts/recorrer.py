@@ -139,6 +139,15 @@ def recorrer(navegador, base, ancho, alto, capturas):
     quieta(pagina)
     expect(pagina.get_by_role('button', name='Sentadilla frontal', exact=True)).to_be_visible()
 
+    alumno = navegador.new_context(viewport={'width': ancho, 'height': alto}).new_page()
+    alumno.goto(base)
+    alumno.get_by_role('button', name='Alumno', exact=True).click()
+    with alumno.expect_file_chooser() as elector:
+        alumno.get_by_role('button', name='Importar lo de mi entrenador').click()
+    elector.value.set_files({'name': 'plan.json', 'mimeType': 'application/json', 'buffer': json.dumps(exportado).encode()})
+    expect(alumno.get_by_role('status')).to_contain_text('Abierto')
+    alumno.context.close()
+
     assert not consola, f'consola: {consola}'
     assert not fuera, f'llamadas fuera: {fuera}'
     contexto.close()

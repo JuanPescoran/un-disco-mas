@@ -16,13 +16,13 @@
 - **Qué:** la pantalla corre las fechas del ejemplo; el archivo y el núcleo no cambian. **Por qué:** con fechas fijas todo acabaría en «decide el entrenador». **Descartado:** fijar la fecha de hoy.
 
 ## Importar
-- **Qué:** un archivo del mismo plan se junta; de otro plan, reemplaza y antes pregunta si hay un plan propio. El ejemplo sin tocar se reemplaza. **Por qué:** no duplicar ni perder sin avisar.
+- **Qué:** en pantalla, la vista dice quién envía (con un botón aparte para el otro equipo del entrenador). Un archivo de otro plan reemplaza, y antes pregunta si hay un plan propio; el ejemplo sin tocar y un plan vacío se reemplazan. **Por qué:** no preguntar algo que la vista ya sabe ni perder sin avisar.
 
 ## Node en las pruebas
 - **Qué:** `@types/node` 22 para desarrollar. **Por qué:** el complemento de publicación usa `node:fs`.
 
 ## Cargas en gramos enteros
-- **Qué:** se suma en gramos, con paso de 5 g; hasta 20 tipos de disco, 100 pares, 4000 combinaciones y 1000 kg. **Por qué:** sin errores de decimales y con un cálculo acotado. **Descartado:** sumar kilos con decimales.
+- **Qué:** se suma en gramos, con paso de 5 g; hasta 20 tipos de disco, 100 pares, 4,000 combinaciones y 1,000 kg. **Por qué:** sin errores de decimales y con un cálculo acotado. **Descartado:** sumar kilos con decimales.
 
 ## Barra y discos en cada ejercicio
 - **Qué:** cada ejercicio lleva su barra y sus discos. **Por qué:** `proponer` no necesita nada más y hay barras distintas. **Descartado:** un solo juego por plan.
@@ -59,3 +59,6 @@
 
 ## Sesiones
 - **Qué:** una sesión se identifica por ejercicio, fecha y versión; vale la versión más alta y dos datos distintos del alumno con la misma se rechazan. **Por qué:** importar repetido o en otro orden da lo mismo.
+
+## Números y mensajes
+- **Qué:** punto decimal y coma de miles; los mensajes dicen «Sesión 3, serie 2» en vez de la ruta interna, que queda en `ErrorDeEntrada.dato`. **Por qué:** así se escribe en el Perú y así se entiende. **Descartado:** traducir los mensajes solo en la pantalla.
