@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import ejemplo from '../src/datos/ejemplo.json'
-import { aprobar, cambiarPlan, decisionVigente, proponerEnPlan, registrarSesion, revisarArchivo, type Archivo } from '../src/nucleo'
+import { aprobar, cambiarPlan, decisionVigente, num, proponerEnPlan, registrarSesion, revisarArchivo, type Archivo } from '../src/nucleo'
 import { quienEnvia, recibir } from '../src/pantalla/importar'
 import { aNumero, enPalabras, lineasDelPlan } from '../src/pantalla/texto'
 
@@ -61,5 +61,11 @@ describe('texto de la pantalla', () => {
 
   it('lee punto decimal y coma de miles', () => {
     expect(['62.5', '1,024.70', '1,250', '62,5', ''].map(aNumero)).toEqual([62.5, 1024.7, 1250, 62.5, Number.NaN])
+  })
+})
+
+describe('números como en el Perú', () => {
+  it('punto decimal y coma de miles', () => {
+    expect([num(62.5), num(1024.7), num(20000), num(0.005), num(-1234.5)]).toEqual(['62.5', '1,024.7', '20,000', '0.005', '-1,234.5'])
   })
 })

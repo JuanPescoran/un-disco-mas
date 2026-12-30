@@ -12,20 +12,20 @@ export function objeto<T extends string>(v: unknown, dato: string, claves: reado
 }
 
 export function lista(v: unknown, dato: string, maximo: number): unknown[] {
-  if (!Array.isArray(v) || v.length > maximo) fallar(dato, `debe ser una lista de ${maximo} elementos como máximo`)
+  if (!Array.isArray(v) || v.length > maximo) fallar(dato, `debe ser una lista de ${num(maximo)} elementos como máximo`)
   return v
 }
 
 export function texto(v: unknown, dato: string, maximo = 200): string {
   if (typeof v !== 'string' || v.trim() === '' || v.length > maximo) {
-    fallar(dato, `debe ser un texto de 1 a ${maximo} caracteres`)
+    fallar(dato, `debe ser un texto de 1 a ${num(maximo)} caracteres`)
   }
   return v
 }
 
 export function entero(v: unknown, dato: string, minimo: number, maximo: number): number {
   if (typeof v !== 'number' || !Number.isInteger(v) || v < minimo || v > maximo) {
-    fallar(dato, `debe ser un número entero de ${minimo} a ${maximo}`)
+    fallar(dato, `debe ser un número entero de ${num(minimo)} a ${num(maximo)}`)
   }
   return v
 }

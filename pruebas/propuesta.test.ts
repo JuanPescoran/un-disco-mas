@@ -11,17 +11,17 @@ const una = (e: Ejercicio, repeticiones: number[], dolor = false, carga = e.carg
   registrarSesion([], e, { fecha, carga, repeticiones, dolor })
 
 describe('proponer', () => {
-  it('sube de 60 a 62,5 cuando todas las series llegan al máximo', () => {
+  it('sube de 60 a 62.5 cuando todas las series llegan al máximo', () => {
     const p = proponer(ejercicio(), una(ejercicio(), [8, 8, 8]), hoy)
     expect(p).toMatchObject({ accion: 'SUBIR', carga: 62.5, discosPorLado: [20, 1.25], regla: { id: 'subir' } })
-    expect(p.motivo).toBe('Con 60 kg hizo 8-8-8: sube a 62,5 kg (+4,2 %).')
+    expect(p.motivo).toBe('Con 60 kg hizo 8-8-8: sube a 62.5 kg (+4.2 %).')
   })
 
-  it('con 20 kg el salto de 2,5 es 12,5 %: suma repeticiones y dice qué disco falta', () => {
+  it('con 20 kg el salto de 2.5 es 12.5 %: suma repeticiones y dice qué disco falta', () => {
     const e = ejercicio({ cargaActual: 20, barra: 15 })
     const p = proponer(e, una(e, [8, 8, 8]), hoy)
     expect(p).toMatchObject({ accion: 'SUMAR_REPETICIONES', carga: 20, discoQueFalta: 0.25 })
-    expect(p.motivo).toContain('+12,5 %')
+    expect(p.motivo).toContain('+12.5 %')
   })
 
   it('acepta justo 2 % y justo 10 %', () => {
@@ -59,7 +59,7 @@ describe('proponer', () => {
     expect(proponer(ejercicio(), una(ejercicio(), [8, 8]), hoy)).toMatchObject({ accion: 'REPETIR', carga: 60 })
   })
 
-  it('al tercer fallo seguido baja a 52,5', () => {
+  it('al tercer fallo seguido baja a 52.5', () => {
     const e = ejercicio()
     const dos = historial(e, [['2026-03-01', [5, 5, 5]], ['2026-03-04', [5, 5, 5]]])
     expect(proponer(e, dos, '2026-03-05').accion).toBe('REPETIR')

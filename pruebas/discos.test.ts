@@ -23,7 +23,7 @@ describe('discos', () => {
   })
 
   it('explica cómo corregir una carga que no se arma', () => {
-    expect(() => armar(21, 20, juego)).toThrow('usa 20 kg o 22,5 kg')
+    expect(() => armar(21, 20, juego)).toThrow('usa 20 kg o 22.5 kg')
     expect(() => armar(19, 20, juego)).toThrow('usa 20 kg')
   })
 
@@ -31,7 +31,7 @@ describe('discos', () => {
     expect(() => cargasPosibles(Number.NaN, [])).toThrow('barra')
     expect(() => cargasPosibles(20, [{ peso: -5, pares: 1 }])).toThrow('discos[0].peso')
     expect(() => cargasPosibles(20, [{ peso: 5, pares: 0.5 }])).toThrow('discos[0].pares')
-    expect(() => cargasPosibles(20, [{ peso: 1.001, pares: 1 }])).toThrow('0,005')
+    expect(() => cargasPosibles(20, [{ peso: 1.001, pares: 1 }])).toThrow('0.005')
     expect(() => cargasPosibles(20, [{ peso: 5, pares: 1 }, { peso: 5, pares: 1 }])).toThrow('repetido')
   })
 

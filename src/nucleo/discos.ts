@@ -11,11 +11,11 @@ export const CARGA_MAXIMA = 1000
 /** Pasa kilos a gramos enteros, para que las sumas sean exactas. Rechaza lo que no sea múltiplo de 0,005 kg. */
 export function gramos(kg: unknown, dato: string): number {
   if (typeof kg !== 'number' || !Number.isFinite(kg) || kg <= 0 || kg > CARGA_MAXIMA) {
-    fallar(dato, `debe ser un número de kilos mayor que 0 y de ${CARGA_MAXIMA} como máximo`)
+    fallar(dato, `debe ser un número de kilos mayor que 0 y de ${num(CARGA_MAXIMA)} como máximo`)
   }
   const g = Math.round(kg * 1000)
   if (Math.abs(kg * 1000 - g) > 1e-6 || g % PASO_GRAMOS !== 0) {
-    fallar(dato, `${num(kg, 6)} kg es demasiado fino; usa múltiplos de 0,005 kg`)
+    fallar(dato, `${num(kg, 6)} kg es demasiado fino; usa múltiplos de 0.005 kg`)
   }
   return g
 }
@@ -42,7 +42,7 @@ function revisar(barra: unknown, discos: unknown): EnGramos {
     return { g, pares }
   })
   if (lista.reduce((n, d) => n + d.pares, 0) > 100) fallar('discos', 'pasan de 100 pares en total; deja solo los que se usan')
-  if (total > CARGA_MAXIMA * 1000) fallar('discos', `la barra con todos los discos pasa de ${CARGA_MAXIMA} kg; quita pares`)
+  if (total > CARGA_MAXIMA * 1000) fallar('discos', `la barra con todos los discos pasa de ${num(CARGA_MAXIMA)} kg; quita pares`)
   return { barra: base, discos: lista.sort((a, b) => b.g - a.g) }
 }
 
@@ -67,7 +67,7 @@ function combinar({ discos }: EnGramos): Map<number, Lado> {
         if (!previo || previo.cuantos > lado.cuantos + k) nuevas.set(total, { cuantos: lado.cuantos + k, g, k, resto: lado })
       }
       if (nuevas.size > MAXIMO_COMBINACIONES) {
-        fallar('discos', `dan más de ${MAXIMO_COMBINACIONES} combinaciones; deja solo los pesos y pares que se usan`)
+        fallar('discos', `dan más de ${num(MAXIMO_COMBINACIONES)} combinaciones; deja solo los pesos y pares que se usan`)
       }
     }
     sumas = nuevas

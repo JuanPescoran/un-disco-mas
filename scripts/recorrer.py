@@ -50,7 +50,7 @@ def recorrer(navegador, base, ancho, alto, capturas):
 
     sin_desborde('entrenador')
     foto('entrenador')
-    aprobar = pagina.get_by_role('button', name='Aprobar 62,5 kg')
+    aprobar = pagina.get_by_role('button', name='Aprobar 62.5 kg')
     expect(aprobar).to_be_in_viewport()
     pagina.get_by_role('button', name='Sentadilla: 60 kg').click()
     quieta(pagina)
@@ -58,7 +58,7 @@ def recorrer(navegador, base, ancho, alto, capturas):
     pagina.get_by_role('button', name='Sentadilla: 60 kg').click()
     aprobar.focus()
     pagina.keyboard.press('Enter')
-    expect(pagina.get_by_role('status')).to_contain_text('Aprobada: 62,5 kg')
+    expect(pagina.get_by_role('status')).to_contain_text('Aprobada: 62.5 kg')
     pagina.wait_for_timeout(250)
     foto('entrando')
     quieta(pagina)

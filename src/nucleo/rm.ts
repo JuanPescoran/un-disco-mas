@@ -11,7 +11,7 @@ export interface Estimacion1RM {
 /** Estima la repetición máxima con Epley y Brzycki. Sirve para cualquier unidad de peso y no decide la carga. */
 export function estimar1RM(carga: number, repeticiones: number): Estimacion1RM {
   if (typeof carga !== 'number' || !Number.isFinite(carga) || carga <= 0 || carga > 5000) {
-    fallar('carga', 'debe ser un número mayor que 0 y de 5000 como máximo')
+    fallar('carga', 'debe ser un número mayor que 0 y de 5,000 como máximo')
   }
   validar.entero(repeticiones, 'repeticiones', 1, 100)
   if (repeticiones === 1) return { esEstimacion: true, epley: carga, brzycki: carga, avisos: [] }

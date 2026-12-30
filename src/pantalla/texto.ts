@@ -5,7 +5,10 @@ export const fechaCorta = (f: string) =>
 
 /** Cambia las fechas AAAA-MM-DD de un texto por la forma corta en que se dicen. */
 export function enPalabras(texto: string): string {
-  return texto.replace(/\b\d{4}-\d{2}-\d{2}\b/g, (f) => (f.startsWith('9999') ? f : fechaCorta(f)))
+  return texto.replace(/(\d{4}-\d{2}-\d{2})(\.?)/g, (_, f: string, punto: string) => {
+    const corta = f.startsWith('9999') ? f : fechaCorta(f)
+    return corta.endsWith('.') ? corta : corta + punto
+  })
 }
 
 /** Lee un número escrito en el Perú: punto decimal y coma de miles. Una coma suelta se toma como decimal. */
