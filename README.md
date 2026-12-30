@@ -1,5 +1,7 @@
 # Un disco más
 
+[![CI](https://github.com/JuanPescoran/un-disco-mas/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanPescoran/un-disco-mas/actions/workflows/ci.yml)
+
 Propone la próxima carga de cada ejercicio, con su motivo y sus datos, para un entrenador de fuerza con pocos alumnos adultos y sanos; nada cambia hasta que el entrenador aprueba o corrige.
 
 ![La barra cargada en el gimnasio, con la propuesta de 62.5 kg por aprobar](docs/captura.png)
