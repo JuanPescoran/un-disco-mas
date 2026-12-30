@@ -50,6 +50,11 @@ describe('decisiones', () => {
     expect(() => aprobar(b, proponerEnPlan(b, 'sentadilla', hoy), hoy)).toThrow('corregir')
   })
 
+  it('sin propuesta lo dice', () => {
+    expect(() => aprobar(listo(), null as never, hoy)).toThrow('propuesta')
+    expect(() => corregir(listo(), null as never, hoy, 60, 'x')).toThrow('propuesta')
+  })
+
   it('una sesión nueva vuelve a dejar la propuesta por revisar', () => {
     const a = listo()
     const b = aprobar(a, proponerEnPlan(a, 'sentadilla', hoy), hoy)

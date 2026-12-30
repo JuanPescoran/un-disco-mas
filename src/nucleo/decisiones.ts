@@ -32,6 +32,7 @@ export function decisionVigente(archivo: Archivo, ejercicioId: string): Decision
 }
 
 function anotar(archivo: Archivo, vista: Propuesta, hoy: string, carga: number, motivo: string | null): Archivo {
+  if (!vista) fallar('propuesta', 'falta; pide la propuesta del ejercicio y decide sobre ella')
   const actual = proponerEnPlan(archivo, vista.ejercicioId, hoy)
   if (actual.accion !== vista.accion || actual.carga !== vista.carga) {
     fallar('propuesta', 'cambió desde que se mostró; vuelve a revisarla')
@@ -59,7 +60,7 @@ function anotar(archivo: Archivo, vista: Propuesta, hoy: string, carga: number, 
 
 /** El entrenador aprueba la propuesta que vio. Devuelve un archivo nuevo; no modifica el anterior. */
 export function aprobar(archivo: Archivo, propuesta: Propuesta, hoy: string): Archivo {
-  if (propuesta.carga === null) {
+  if (propuesta?.carga == null) {
     fallar('propuesta', 'no trae carga; decide tú con «corregir», indicando carga y motivo')
   }
   if (decisionVigente(archivo, propuesta.ejercicioId)) {
