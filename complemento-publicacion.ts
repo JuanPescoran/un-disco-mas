@@ -6,12 +6,12 @@ import type { Plugin } from 'vite'
 const POLITICA = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; "
   + "connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
 
-/** Código del service worker: guarda todo lo compilado al instalarse y responde desde esa copia. */
+/** Código del service worker: al instalarse guarda todo lo compilado, pedido al servidor y no al caché del navegador, y responde desde esa copia. */
 export function serviceWorker(archivos: string[], version: string): string {
   return `const CACHE = 'un-disco-mas-${version}'
 const ARCHIVOS = ${JSON.stringify(['./', ...archivos])}
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()))
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS.map((a) => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()))
 })
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
