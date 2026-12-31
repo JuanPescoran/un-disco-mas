@@ -50,48 +50,43 @@ export function Plan({ archivo, ejercicio, cambiar }: Props) {
   )
 
   return (
-    <>
-      <form key={JSON.stringify(ejercicio)} onSubmit={guardar} noValidate>
-        <label>Ejercicio<input name="nombre" defaultValue={ejercicio?.nombre} maxLength={80} /></label>
-        <div className="rejilla">
-          {campo('series', 'Series', ejercicio?.series ?? 3)}
-          {campo('minimo', 'Reps mínimas', ejercicio?.repeticionesMinimas ?? 6)}
-          {campo('maximo', 'Reps máximas', ejercicio?.repeticionesMaximas ?? 8)}
-          {campo('carga', 'Carga actual (kg)', ejercicio?.cargaActual ?? 20, true)}
-          {campo('barra', 'Barra (kg)', ejercicio?.barra ?? 20, true)}
+    <form key={JSON.stringify(ejercicio)} onSubmit={guardar} noValidate>
+      <label>Ejercicio<input name="nombre" defaultValue={ejercicio?.nombre} maxLength={80} /></label>
+      <div className="rejilla">
+        {campo('series', 'Series', ejercicio?.series ?? 3)}
+        {campo('minimo', 'Reps mínimas', ejercicio?.repeticionesMinimas ?? 6)}
+        {campo('maximo', 'Reps máximas', ejercicio?.repeticionesMaximas ?? 8)}
+        {campo('carga', 'Carga actual (kg)', ejercicio?.cargaActual ?? 20, true)}
+        {campo('barra', 'Barra (kg)', ejercicio?.barra ?? 20, true)}
+      </div>
+      <fieldset>
+        <legend>Pares de discos que hay</legend>
+        <div className="rejilla discos">
+          {pesos.map((peso) => (
+            <label key={peso}>{num(peso)} kg
+              <input name={`disco-${peso}`} inputMode="numeric"
+                defaultValue={ejercicio ? (ejercicio.discos.find((d) => d.peso === peso)?.pares ?? 0) : (peso >= 1.25 ? 1 : 0)} />
+            </label>
+          ))}
         </div>
-        <fieldset>
-          <legend>Pares de discos que hay</legend>
-          <div className="rejilla discos">
-            {pesos.map((peso) => (
-              <label key={peso}>{num(peso)} kg
-                <input name={`disco-${peso}`} inputMode="numeric"
-                  defaultValue={ejercicio ? (ejercicio.discos.find((d) => d.peso === peso)?.pares ?? 0) : (peso >= 1.25 ? 1 : 0)} />
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        {error && <p className="alerta" role="alert">{error}</p>}
-        <div className="fila">
-          <button type="submit" className="principal" value="guardar">{ejercicio ? 'Guardar cambios' : 'Agregar ejercicio'}</button>
-          {ejercicio && <button type="submit" value="nuevo">Guardar como otro</button>}
-          {ejercicio && (
-            <button type="button" onClick={() => {
-              if (!window.confirm(`Vas a quitar ${ejercicio.nombre} del plan y su historial dejará de verse. ¿Seguir?`)) return
-              intentar(() => cambiar(
-                cambiarPlan(archivo, { ejercicios: lleno.filter((x) => x.id !== ejercicio.id) }), `Quitado: ${ejercicio.nombre}.`))
-            }}>
-              Quitar
-            </button>
-          )}
-        </div>
-      </form>
-      <DatosDelPlan key={JSON.stringify([archivo.plan.id, archivo.plan.nombre, archivo.plan.umbrales])} archivo={archivo} cambiar={cambiar} />
-    </>
+      </fieldset>
+      {error && <p className="alerta" role="alert">{error}</p>}
+      <div className="fila">
+        <button type="submit" className="principal" value="guardar">{ejercicio ? 'Guardar cambios' : 'Agregar ejercicio'}</button>
+        {ejercicio && <button type="submit" value="nuevo">Guardar como otro</button>}
+        {ejercicio && (
+          <button type="button" onClick={() => window.confirm(`Vas a quitar ${ejercicio.nombre} del plan y su historial dejará de verse. ¿Seguir?`)
+            && intentar(() => cambiar(
+              cambiarPlan(archivo, { ejercicios: lleno.filter((x) => x.id !== ejercicio.id) }), `Quitado: ${ejercicio.nombre}.`))}>
+            Quitar
+          </button>
+        )}
+      </div>
+    </form>
   )
 }
 
-function DatosDelPlan({ archivo, cambiar }: Pick<Props, 'archivo' | 'cambiar'>) {
+export function DatosDelPlan({ archivo, cambiar }: Pick<Props, 'archivo' | 'cambiar'>) {
   const [error, setError] = useState('')
   const { nombre, umbrales } = archivo.plan
 

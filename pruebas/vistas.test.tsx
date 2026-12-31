@@ -6,7 +6,7 @@ import { Alumno } from '../src/pantalla/Alumno'
 import { Cruce } from '../src/pantalla/Cruce'
 import { Porque } from '../src/pantalla/Detalle'
 import { Entrenador } from '../src/pantalla/Entrenador'
-import { Plan } from '../src/pantalla/Plan'
+import { DatosDelPlan, Plan } from '../src/pantalla/Plan'
 
 const hoy = '2026-12-28'
 const base = revisarArchivo(ejemplo)
@@ -51,7 +51,7 @@ describe('lo que la persona ve', () => {
   })
 
   it('el plan deja anotar todo disco que la propuesta puede pedir, y su nombre y sus días', () => {
-    const html = renderToStaticMarkup(<Plan archivo={base} ejercicio={sentadilla} cambiar={nada} />)
+    const html = renderToStaticMarkup(<><Plan archivo={base} ejercicio={sentadilla} cambiar={nada} /><DatosDelPlan archivo={base} cambiar={nada} /></>)
     for (const peso of DISCOS_COMUNES) expect(html).toContain(`name="disco-${peso}"`)
     expect(html).toMatch(/name="plan"[^>]*value="[^"]+"/)
     expect(html).toMatch(/name="maximos"[^>]*value="14"/)

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { aRepeticiones, desdeSesion, leerBorrador, type Borrador } from './borrador'
+import { recordado, recordar } from './guardado'
 import { enPalabras } from './texto'
 import { AVISO_DOLOR, cargasPosibles, num, registrarSesion, type Archivo, type Ejercicio } from '../nucleo'
 
@@ -13,17 +14,9 @@ interface Props {
 
 const clave = (plan: string, ejercicio: string) => `un-disco-mas:borrador:${plan}:${ejercicio}`
 
-function guardado(llave: string): string | null {
-  try {
-    return localStorage.getItem(llave)
-  } catch {
-    return null
-  }
-}
-
 export function Alumno({ archivo, ejercicio, aviso, hoy, cambiar }: Props) {
   const llave = clave(archivo.plan.id, ejercicio.id)
-  const [borrador, setBorrador] = useState(() => leerBorrador(guardado(llave), hoy, ejercicio.cargaActual))
+  const [borrador, setBorrador] = useState(() => leerBorrador(recordado(llave), hoy, ejercicio.cargaActual))
   const [elegida, setElegida] = useState<number | null>(null)
   const [otra, setOtra] = useState('')
   const [error, setError] = useState('')
@@ -40,11 +33,7 @@ export function Alumno({ archivo, ejercicio, aviso, hoy, cambiar }: Props) {
 
   const anotarBorrador = (b: Borrador) => {
     setBorrador(b)
-    try {
-      localStorage.setItem(llave, JSON.stringify(b))
-    } catch (e) {
-      console.warn(e)
-    }
+    recordar(llave, JSON.stringify(b))
   }
 
   const elegir = (repeticiones: number | null, escrito = '') => {
@@ -101,18 +90,16 @@ export function Alumno({ archivo, ejercicio, aviso, hoy, cambiar }: Props) {
             </li>
           ))}
         </ol>
-        {!completa && (
-          <fieldset className="repeticiones">
-            <legend>Repeticiones de la serie {numero}</legend>
-            {Array.from({ length: hasta - desde + 1 }, (_, i) => desde + i).map((n) => (
-              <button type="button" key={n} aria-pressed={elegida === n} onClick={() => elegir(n)}>{n}</button>
-            ))}
-            <label className="otra">Otra
-              <input type="number" inputMode="numeric" min={0} max={100} value={otra}
-                onChange={(e) => elegir(aRepeticiones(e.target.value), e.target.value)} />
-            </label>
-          </fieldset>
-        )}
+        <fieldset className="repeticiones" hidden={completa}>
+          <legend>Repeticiones de la serie {numero}</legend>
+          {Array.from({ length: hasta - desde + 1 }, (_, i) => desde + i).map((n) => (
+            <button type="button" key={n} aria-pressed={elegida === n} onClick={() => elegir(n)}>{n}</button>
+          ))}
+          <label className="otra">Otra
+            <input type="number" inputMode="numeric" min={0} max={100} value={otra}
+              onChange={(e) => elegir(aRepeticiones(e.target.value), e.target.value)} />
+          </label>
+        </fieldset>
         <label className="casilla">
           <input type="checkbox" checked={dolor} onChange={(e) => anotarBorrador({ ...borrador, dolor: e.target.checked })} /> Me dolió
         </label>

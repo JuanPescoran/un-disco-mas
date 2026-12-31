@@ -5,11 +5,7 @@ describe('service worker', () => {
   const guardado = new Map<string, string>()
   const oyentes: Record<string, (e: unknown) => void> = {}
   const pedidos: string[] = []
-  class Pedido {
-    constructor(readonly url: string, { cache }: { cache: string }) {
-      pedidos.push(cache)
-    }
-  }
+  class Pedido { constructor(readonly url: string, o: { cache: string }) { pedidos.push(o.cache) } }
   const cache = {
     addAll: async (l: (string | Pedido)[]) => l.map((u) => (typeof u === 'string' ? u : u.url)).forEach((u) => guardado.set(u, `copia de ${u}`)),
     match: async (p: string | { url: string }) => guardado.get(typeof p === 'string' ? p : p.url),

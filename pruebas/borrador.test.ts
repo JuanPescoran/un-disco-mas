@@ -10,10 +10,7 @@ describe('lo que está a medio anotar', () => {
   it('se recupera entero, con el dolor', () => {
     const b = { fecha: hoy, carga: 55, repeticiones: [8, 7], dolor: true }
     expect(leer(b)).toEqual(b)
-  })
-
-  it('uno guardado antes de anotar el dolor sigue sirviendo', () => {
-    expect(leer({ fecha: hoy, carga: 55, repeticiones: [8] })).toEqual({ fecha: hoy, carga: 55, repeticiones: [8], dolor: false })
+    expect(leer({ ...b, dolor: undefined }), 'guardado por la versión anterior').toEqual({ ...b, dolor: false })
   })
 
   it('el de otro día, el ilegible y el que no existe empiezan de nuevo', () => {
@@ -28,9 +25,7 @@ describe('lo que está a medio anotar', () => {
   })
 })
 
-describe('repeticiones escritas en «Otra»', () => {
-  it('solo acepta un entero de 0 a 100', () => {
-    expect(['0', '12', '100'].map(aRepeticiones)).toEqual([0, 12, 100])
-    expect(['', '101', '-1', '7.5', '1e2'].map(aRepeticiones)).toEqual([null, null, null, null, null])
-  })
+it('en «Otra» solo entra un entero de 0 a 100', () => {
+  expect(['0', '12', '100'].map(aRepeticiones)).toEqual([0, 12, 100])
+  expect(['', '101', '-1', '7.5', '1e2'].map(aRepeticiones)).toEqual([null, null, null, null, null])
 })

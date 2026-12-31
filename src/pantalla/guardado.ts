@@ -1,10 +1,8 @@
 import ejemplo from '../datos/ejemplo.json'
 import { escribirArchivo, leerArchivo, revisarArchivo, type Archivo } from '../nucleo'
 import { desplazarEjemplo } from './ejemplo'
-import type { Vista } from './importar'
 
 const CLAVE = 'un-disco-mas:archivo'
-const CLAVE_VISTA = 'un-disco-mas:vista'
 
 export function archivoDeEjemplo(hoy: string): Archivo {
   return revisarArchivo(desplazarEjemplo(revisarArchivo(ejemplo), hoy))
@@ -30,30 +28,24 @@ export function intacto(): boolean {
   return localStorage.getItem(CLAVE) === null
 }
 
-/** Avisa cuando otra pestaña de este equipo guarda algo. Devuelve cómo dejar de escuchar. */
-export function alGuardarEnOtraPestana(hacer: () => void): () => void {
-  const oir = (e: StorageEvent) => {
-    if (e.key === CLAVE || e.key === null) hacer()
-  }
-  window.addEventListener('storage', oir)
-  return () => window.removeEventListener('storage', oir)
+/** Cierto si otra pestaña de este equipo guardó o borró el plan. */
+export function vieneDeOtraPestana({ key }: StorageEvent): boolean {
+  return key === CLAVE || key === null
 }
 
-/** La última vista que se usó en este equipo; la primera vez, la del entrenador. */
-export function vistaGuardada(): Vista {
+/** Lee algo que no es el plan, como lo que está a medio anotar. Si el equipo no deja, es como si no hubiera nada. */
+export function recordado(llave: string): string | null {
   try {
-    return localStorage.getItem(CLAVE_VISTA) === 'alumno' ? 'alumno' : 'entrenador'
+    return localStorage.getItem(llave)
   } catch {
-    return 'entrenador'
+    return null
   }
 }
 
-export function recordarVista(vista: Vista): void {
+export function recordar(llave: string, valor: string): void {
   try {
-    localStorage.setItem(CLAVE_VISTA, vista)
-  } catch (e) {
-    console.warn(e)
-  }
+    localStorage.setItem(llave, valor)
+  } catch { /* sigue en la pantalla mientras esté abierta */ }
 }
 
 export function olvidar(): void {

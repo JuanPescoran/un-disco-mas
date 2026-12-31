@@ -14,11 +14,11 @@ import { fechaLocal } from './ejemplo'
 import { Entrenador } from './Entrenador'
 import './estilos.css'
 import { hayAlgoPropio, quienEnvia, recibir, type Vista } from './importar'
-import {
-  alGuardarEnOtraPestana, archivoDeEjemplo, cargar, descargar, guardar, intacto, olvidar, recordarVista, vistaGuardada,
-} from './guardado'
-import { Plan } from './Plan'
+import { archivoDeEjemplo, cargar, descargar, guardar, intacto, olvidar, recordado, recordar, vieneDeOtraPestana } from './guardado'
+import { DatosDelPlan, Plan } from './Plan'
 import { enPalabras, nombreDeArchivo } from './texto'
+
+const VISTA = 'un-disco-mas:vista'
 
 function Logo() {
   return (
@@ -35,7 +35,7 @@ function sumar(lado: number[]): string {
 function Aplicacion({ inicial }: { inicial: Archivo }) {
   const [hoy, setHoy] = useState(() => fechaLocal(new Date()))
   const [archivo, setArchivo] = useState(inicial)
-  const [vista, setVista] = useState<Vista>(vistaGuardada)
+  const [vista, setVista] = useState<Vista>(() => (recordado(VISTA) === 'alumno' ? 'alumno' : 'entrenador'))
   const [elegido, setElegido] = useState(inicial.plan.ejercicios[0]?.id ?? '')
   const [abierta, setAbierta] = useState(false)
   const [aviso, setAviso] = useState('')
@@ -47,18 +47,21 @@ function Aplicacion({ inicial }: { inicial: Archivo }) {
 
   useEffect(() => {
     const mirar = () => setHoy(fechaLocal(new Date()))
+    const releer = (e: StorageEvent) => {
+      const otro = vieneDeOtraPestana(e) && cargar(fechaLocal(new Date())).archivo
+      if (!otro) return
+      setArchivo(otro)
+      setCruce(null)
+      setAvisos([])
+      setAviso('Al día con lo que se guardó en otra pestaña.')
+    }
     document.addEventListener('visibilitychange', mirar)
-    return () => document.removeEventListener('visibilitychange', mirar)
+    window.addEventListener('storage', releer)
+    return () => {
+      document.removeEventListener('visibilitychange', mirar)
+      window.removeEventListener('storage', releer)
+    }
   }, [])
-
-  useEffect(() => alGuardarEnOtraPestana(() => {
-    const { archivo: otro } = cargar(fechaLocal(new Date()))
-    if (!otro) return
-    setArchivo(otro)
-    setCruce(null)
-    setAvisos([])
-    setAviso('Al día con lo que se guardó en otra pestaña.')
-  }), [])
 
   const cambiar = (nuevo: Archivo, texto: string, ejercicioId?: string) => {
     setArchivo(nuevo)
@@ -156,7 +159,7 @@ function Aplicacion({ inicial }: { inicial: Archivo }) {
         <p className="marca"><Logo /> Un disco más</p>
         <div className="vistas" role="group" aria-label="Vista">
           {(['entrenador', 'alumno'] as const).map((v) => (
-            <button type="button" key={v} aria-pressed={vista === v} onClick={() => { setVista(v); recordarVista(v); setAviso(''); setAvisos([]) }}>
+            <button type="button" key={v} aria-pressed={vista === v} onClick={() => { setVista(v); recordar(VISTA, v); setAviso(''); setAvisos([]) }}>
               {v === 'entrenador' ? 'Entrenador' : 'Alumno'}
             </button>
           ))}
@@ -164,10 +167,8 @@ function Aplicacion({ inicial }: { inicial: Archivo }) {
       </header>
       <main>
         <div className={`escenario ${vista}`}>
-          <h1>
-            {vista === 'entrenador' ? '¿Cuánto le pongo hoy?' : 'Hoy te toca esto'}
-            {!archivo.ejemplo && <small>{archivo.plan.nombre}</small>}
-          </h1>
+          <h1>{vista === 'entrenador' ? '¿Cuánto le pongo hoy?' : 'Hoy te toca esto'}
+            {!archivo.ejemplo && <small>{archivo.plan.nombre}</small>}</h1>
           {ejercicio ? (
             <>
               <Barra ejercicio={ejercicio.id} puestos={puestos} fantasmas={entran} abierta={abierta}
@@ -225,6 +226,8 @@ function Aplicacion({ inicial }: { inicial: Archivo }) {
             <details open={ejercicios.length === 0}>
               <summary>Plan</summary>
               <Plan archivo={archivo} ejercicio={ejercicio} cambiar={cambiar} />
+              <DatosDelPlan key={JSON.stringify([archivo.plan.id, archivo.plan.nombre, archivo.plan.umbrales])}
+                archivo={archivo} cambiar={cambiar} />
             </details>
           )}
           <section aria-labelledby="t-archivos">

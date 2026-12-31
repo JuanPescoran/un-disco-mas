@@ -35,8 +35,7 @@ export function decisionVigente(archivo: Archivo, ejercicioId: string, hoy?: str
   const actual = base(archivo, ejercicioId, hoy)
   const igual = ultima && ultima.carga === cargaActual
     && ultima.sesionBase?.fecha === actual?.fecha && ultima.sesionBase?.version === actual?.version
-  if (!igual) return null
-  if (hoy === undefined) return ultima
+  if (!igual || hoy === undefined) return igual ? ultima : null
   const { regla } = proponerEnPlan(archivo, ejercicioId, hoy)
   return PAUSAS.includes(regla.id) && regla.id !== ultima.regla ? null : ultima
 }

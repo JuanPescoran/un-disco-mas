@@ -65,7 +65,7 @@ El 1RM estimado se calcula con dos fórmulas a la vista: Epley, `carga × (1 + r
 
 `npm run probar` corre casos fijos y propiedades con fast-check: toda propuesta se puede armar con los discos que hay, con dolor nunca hay carga y el orden en que se importan los archivos del alumno no cambia el resultado si no hay conflictos.
 
-La pantalla se recorre con Playwright en 360×640 y 1280×800, sobre la versión compilada: aprobar, corregir, anotar tres series, corregirlas, dos pestañas a la vez, dolor, exportar, importar (un archivo roto, el del alumno, dos planes cruzados y el primero que abre un alumno), plan nuevo, volver a abrir sin conexión, la barra sin 3D y la barra cuando el equipo pierde los gráficos. No corre en CI porque necesita instalar un navegador:
+La pantalla se recorre con Playwright en 360×640 y 1280×800, sobre la versión compilada: aprobar, corregir, anotar tres series, corregirlas, dos pestañas a la vez, dolor, exportar, importar (un archivo roto, el del alumno, dos planes cruzados y el primero que abre un alumno), plan nuevo, volver a abrir sin conexión y la barra sin 3D. No corre en CI porque necesita instalar un navegador:
 
 ```
 npm run compilar
