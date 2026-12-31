@@ -18,7 +18,7 @@ import {
   alGuardarEnOtraPestana, archivoDeEjemplo, cargar, descargar, guardar, intacto, olvidar, recordarVista, vistaGuardada,
 } from './guardado'
 import { Plan } from './Plan'
-import { enPalabras } from './texto'
+import { enPalabras, nombreDeArchivo } from './texto'
 
 function Logo() {
   return (
@@ -232,7 +232,7 @@ function Aplicacion({ inicial }: { inicial: Archivo }) {
             <p>El archivo viaja por donde tú quieras. Nada sale de este equipo solo.</p>
             <div className="fila">
               <button type="button" onClick={() => {
-                descargar(`un-disco-mas-${hoy}.json`, escribirArchivo(archivo))
+                descargar(nombreDeArchivo(archivo.plan.nombre, hoy), escribirArchivo(archivo))
                 setAviso('Archivo exportado.')
               }}>Exportar archivo</button>
               <button type="button" onClick={() => pedirArchivo(false)}>

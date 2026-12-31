@@ -51,7 +51,7 @@ export function Plan({ archivo, ejercicio, cambiar }: Props) {
 
   return (
     <>
-      <form key={`${ejercicio?.id}-${archivo.plan.revision}`} onSubmit={guardar} noValidate>
+      <form key={JSON.stringify(ejercicio)} onSubmit={guardar} noValidate>
         <label>Ejercicio<input name="nombre" defaultValue={ejercicio?.nombre} maxLength={80} /></label>
         <div className="rejilla">
           {campo('series', 'Series', ejercicio?.series ?? 3)}
@@ -86,7 +86,7 @@ export function Plan({ archivo, ejercicio, cambiar }: Props) {
           )}
         </div>
       </form>
-      <DatosDelPlan key={archivo.plan.revision} archivo={archivo} cambiar={cambiar} />
+      <DatosDelPlan key={JSON.stringify([archivo.plan.id, archivo.plan.nombre, archivo.plan.umbrales])} archivo={archivo} cambiar={cambiar} />
     </>
   )
 }
