@@ -48,6 +48,15 @@
 ## Vuelta de una pausa
 - **Qué:** de 8 a 14 días se parte de la última carga hecha si fue menor que la del plan. **Por qué:** volver de una pausa no puede pedir más de lo último que se levantó. **Descartado:** dejarlo al entrenador, como sugería la revisión: la carga menor ya es prudente y él igual la aprueba.
 
+## Pausa después de aprobar
+- **Qué:** una carga ya aprobada deja de valer cuando empieza una pausa corta y otra vez cuando pasa a larga; lo que se decide durante la pausa sí vale. **Por qué:** lo normal es aprobar al día siguiente de entrenar, y así las reglas de pausa no se veían nunca. **Descartado:** solo avisar; la carga seguía pareciendo aprobada.
+
+## Corregir la sesión de hoy
+- **Qué:** parte de la carga, las series y el dolor guardados. **Por qué:** empezar en blanco borraba el dolor y ponía la carga del plan en vez de la usada. **Descartado:** volver a preguntar todo.
+
+## Lo que ya hay en el equipo
+- **Qué:** se pregunta antes de reemplazar cualquier plan usado, también el ejemplo; dos pestañas abiertas se ponen al día entre ellas; cada equipo recuerda su vista. **Por qué:** se perdía lo anotado sin avisar. **Descartado:** guardar varios planes por equipo: es otra pantalla y otro formato.
+
 ## Aprobar
 - **Qué:** `aprobar` y `corregir` reciben la propuesta que se mostró y la recalculan. **Por qué:** no aprobar algo que ya cambió. **Descartado:** aceptar la propuesta tal como llega.
 
