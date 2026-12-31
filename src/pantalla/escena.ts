@@ -398,6 +398,7 @@ export function crearBarra(lienzo: HTMLCanvasElement) {
     pedir()
   })
   observador.observe(lienzo)
+  lienzo.addEventListener('webglcontextrestored', pedir)
 
   return {
     poner(nuevo: EstadoBarra, desdeCero = false): void {
@@ -418,6 +419,7 @@ export function crearBarra(lienzo: HTMLCanvasElement) {
     quita(): void {
       cancelAnimationFrame(cuadro)
       observador.disconnect()
+      lienzo.removeEventListener('webglcontextrestored', pedir)
       suelta(mundo)
       pintor.dispose()
     },
