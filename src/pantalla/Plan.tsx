@@ -89,7 +89,6 @@ export function Plan({ archivo, ejercicio, cambiar }: Props) {
 export function DatosDelPlan({ archivo, cambiar }: Pick<Props, 'archivo' | 'cambiar'>) {
   const [error, setError] = useState('')
   const { nombre, umbrales } = archivo.plan
-
   const guardar = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const f = new FormData(e.currentTarget)

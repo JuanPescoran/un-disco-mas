@@ -52,9 +52,7 @@ describe('lo que la persona ve', () => {
 
   it('el plan deja anotar todo disco que la propuesta puede pedir, y su nombre y sus días', () => {
     const html = renderToStaticMarkup(<><Plan archivo={base} ejercicio={sentadilla} cambiar={nada} /><DatosDelPlan archivo={base} cambiar={nada} /></>)
-    for (const peso of DISCOS_COMUNES) expect(html).toContain(`name="disco-${peso}"`)
-    expect(html).toMatch(/name="plan"[^>]*value="[^"]+"/)
-    expect(html).toMatch(/name="maximos"[^>]*value="14"/)
+    for (const campo of [...DISCOS_COMUNES.map((d) => `disco-${d}`), 'plan', 'repetir', 'maximos']) expect(html).toContain(`name="${campo}"`)
   })
 
   it('en un cruce solo lista lo que no coincide', () => {

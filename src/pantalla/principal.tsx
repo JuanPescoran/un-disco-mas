@@ -55,12 +55,10 @@ function Aplicacion({ inicial }: { inicial: Archivo }) {
       setAvisos([])
       setAviso('Al día con lo que se guardó en otra pestaña.')
     }
-    document.addEventListener('visibilitychange', mirar)
-    window.addEventListener('storage', releer)
-    return () => {
-      document.removeEventListener('visibilitychange', mirar)
-      window.removeEventListener('storage', releer)
-    }
+    const oyentes = new AbortController()
+    document.addEventListener('visibilitychange', mirar, oyentes)
+    window.addEventListener('storage', releer, oyentes)
+    return () => oyentes.abort()
   }, [])
 
   const cambiar = (nuevo: Archivo, texto: string, ejercicioId?: string) => {

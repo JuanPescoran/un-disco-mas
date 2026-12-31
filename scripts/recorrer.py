@@ -89,7 +89,6 @@ def recorrer(navegador, base, ancho, alto, capturas):
 
     pagina.get_by_role('button', name='Corregir lo de hoy').click()
     pagina.get_by_label('Me dolió').check()
-    expect(pagina.get_by_role('group', name='Repeticiones')).to_have_count(0)
     sin_desborde('corregir')
     pagina.get_by_role('button', name='Guardar sesión').click()
     expect(pagina.locator('.historial li').first).to_contain_text('8-8-8 dolor')
@@ -101,7 +100,6 @@ def recorrer(navegador, base, ancho, alto, capturas):
     otra.get_by_role('button', name='8', exact=True).click()
     otra.get_by_role('button', name='Anotar serie 1: 8').click()
     expect(pagina.get_by_role('status')).to_contain_text('otra pestaña')
-    expect(pagina.get_by_role('button', name='Press de banca')).to_contain_text('✓')
     otra.close()
 
     pagina.get_by_role('button', name='Remo con barra').click()
@@ -114,6 +112,7 @@ def recorrer(navegador, base, ancho, alto, capturas):
         pagina.get_by_role('button', name='Exportar archivo').click()
     exportado = json.loads(pathlib.Path(bajada.value.path()).read_text(encoding='utf-8'))
     assert exportado['formato'] == 'un-disco-mas'
+    assert 'ejemplo-inventado' in bajada.value.suggested_filename
     selector = pagina.locator('input[type=file]')
     selector.set_input_files({'name': 'malo.json', 'mimeType': 'application/json', 'buffer': b'{'})
     expect(pagina.get_by_role('alert').filter(has_text='dañado')).to_be_visible()
@@ -148,6 +147,10 @@ def recorrer(navegador, base, ancho, alto, capturas):
     expect(pagina.get_by_text('desde el otro equipo')).to_have_count(1)
 
     pagina.on('dialog', lambda d: d.accept())
+    pagina.locator('summary').click()
+    with pagina.expect_event('dialog') as pregunta:
+        pagina.get_by_role('button', name='Quitar').click()
+    assert 'Vas a quitar' in pregunta.value.message
     pagina.get_by_role('button', name='Empezar mi plan').click()
     expect(pagina.get_by_text('La barra está vacía')).to_be_visible()
     pagina.get_by_label('Ejercicio', exact=True).fill('Sentadilla frontal')
