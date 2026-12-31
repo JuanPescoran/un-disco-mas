@@ -13,8 +13,10 @@ import { faltan } from './discos'
 import { fechaLocal } from './ejemplo'
 import { Entrenador } from './Entrenador'
 import './estilos.css'
-import { quienEnvia, recibir, type Vista } from './importar'
-import { archivoDeEjemplo, cargar, descargar, guardar, intacto, olvidar } from './guardado'
+import { hayAlgoPropio, quienEnvia, recibir, type Vista } from './importar'
+import {
+  alGuardarEnOtraPestana, archivoDeEjemplo, cargar, descargar, guardar, intacto, olvidar, recordarVista, vistaGuardada,
+} from './guardado'
 import { Plan } from './Plan'
 import { enPalabras } from './texto'
 
@@ -33,7 +35,7 @@ function sumar(lado: number[]): string {
 function Aplicacion({ inicial }: { inicial: Archivo }) {
   const [hoy, setHoy] = useState(() => fechaLocal(new Date()))
   const [archivo, setArchivo] = useState(inicial)
-  const [vista, setVista] = useState<Vista>('entrenador')
+  const [vista, setVista] = useState<Vista>(vistaGuardada)
   const [elegido, setElegido] = useState(inicial.plan.ejercicios[0]?.id ?? '')
   const [abierta, setAbierta] = useState(false)
   const [aviso, setAviso] = useState('')
@@ -49,6 +51,15 @@ function Aplicacion({ inicial }: { inicial: Archivo }) {
     return () => document.removeEventListener('visibilitychange', mirar)
   }, [])
 
+  useEffect(() => alGuardarEnOtraPestana(() => {
+    const { archivo: otro } = cargar(fechaLocal(new Date()))
+    if (!otro) return
+    setArchivo(otro)
+    setCruce(null)
+    setAvisos([])
+    setAviso('Al día con lo que se guardó en otra pestaña.')
+  }), [])
+
   const cambiar = (nuevo: Archivo, texto: string, ejercicioId?: string) => {
     setArchivo(nuevo)
     setAviso(texto)
@@ -63,6 +74,7 @@ function Aplicacion({ inicial }: { inicial: Archivo }) {
     }
   }
 
+  const sinTocar = () => archivo.ejemplo && intacto()
   const ejercicios = archivo.plan.ejercicios
   const ejercicio = ejercicios.find((e) => e.id === elegido) ?? ejercicios[0] ?? null
 
@@ -84,7 +96,7 @@ function Aplicacion({ inicial }: { inicial: Archivo }) {
   const aplicar = (llega: Archivo, elegir?: 'propio' | 'recibido') => {
     try {
       const de = quienEnvia(vista, otroEquipo.current)
-      const r = recibir(archivo, llega, { de, hoy, intacto: intacto(), ...(elegir && { elegir }) })
+      const r = recibir(archivo, llega, { de, hoy, intacto: sinTocar(), ...(elegir && { elegir }) })
       setCruce(null)
       if (r.tipo === 'conflicto') {
         setCruce({ llega, propio: r.propio, recibido: r.recibido })
@@ -124,12 +136,12 @@ function Aplicacion({ inicial }: { inicial: Archivo }) {
   }
 
   const empezar = () => {
-    if (!archivo.ejemplo && !window.confirm('Vas a empezar un plan vacío. Exporta antes el actual. ¿Seguir?')) return
+    if (hayAlgoPropio(archivo, sinTocar()) && !window.confirm('Vas a empezar un plan vacío. Exporta antes el actual. ¿Seguir?')) return
     cambiar(nuevoArchivo(`plan-${Date.now().toString(36)}`, 'Mi plan'), 'Plan vacío: agrega el primer ejercicio.')
   }
 
   const reiniciar = () => {
-    if (!archivo.ejemplo && !window.confirm('Se reemplaza tu plan por el ejemplo. ¿Seguir?')) return
+    if (hayAlgoPropio(archivo, sinTocar()) && !window.confirm('Se reemplaza tu plan por el ejemplo. ¿Seguir?')) return
     olvidar()
     const nuevo = archivoDeEjemplo(hoy)
     setArchivo(nuevo)
@@ -144,7 +156,7 @@ function Aplicacion({ inicial }: { inicial: Archivo }) {
         <p className="marca"><Logo /> Un disco más</p>
         <div className="vistas" role="group" aria-label="Vista">
           {(['entrenador', 'alumno'] as const).map((v) => (
-            <button type="button" key={v} aria-pressed={vista === v} onClick={() => { setVista(v); setAviso(''); setAvisos([]) }}>
+            <button type="button" key={v} aria-pressed={vista === v} onClick={() => { setVista(v); recordarVista(v); setAviso(''); setAvisos([]) }}>
               {v === 'entrenador' ? 'Entrenador' : 'Alumno'}
             </button>
           ))}
@@ -152,7 +164,10 @@ function Aplicacion({ inicial }: { inicial: Archivo }) {
       </header>
       <main>
         <div className={`escenario ${vista}`}>
-          <h1>{vista === 'entrenador' ? '¿Cuánto le pongo hoy?' : 'Hoy te toca esto'}</h1>
+          <h1>
+            {vista === 'entrenador' ? '¿Cuánto le pongo hoy?' : 'Hoy te toca esto'}
+            <small>{archivo.plan.nombre}</small>
+          </h1>
           {ejercicio ? (
             <>
               <Barra ejercicio={ejercicio.id} puestos={puestos} fantasmas={entran} abierta={abierta}

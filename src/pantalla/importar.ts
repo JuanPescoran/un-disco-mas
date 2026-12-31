@@ -19,16 +19,18 @@ interface Opciones {
   elegir?: 'propio' | 'recibido'
 }
 
+/** Cierto si en este equipo hay algo que se perdería al reemplazarlo: no es el ejemplo intacto ni un plan vacío. */
+export function hayAlgoPropio(actual: Archivo, intacto: boolean): boolean {
+  return !intacto && (actual.plan.ejercicios.length > 0 || actual.sesiones.length > 0)
+}
+
 /**
  * Decide qué hacer con un archivo importado. `reemplazo` pide confirmar que se cambia un plan propio por otro.
  * El ejemplo que nadie tocó y un plan sin nada se reemplazan sin preguntar.
  */
 export function recibir(actual: Archivo, llega: Archivo, { de, hoy, intacto, elegir }: Opciones): Recibido {
-  const vacio = !actual.plan.ejercicios.length && !actual.sesiones.length
-  if (intacto || vacio) return { tipo: 'listo', archivo: llega, avisos: [] }
-  if (llega.plan.id !== actual.plan.id) {
-    return actual.ejemplo ? { tipo: 'listo', archivo: llega, avisos: [] } : { tipo: 'reemplazo' }
-  }
+  if (!hayAlgoPropio(actual, intacto)) return { tipo: 'listo', archivo: llega, avisos: [] }
+  if (llega.plan.id !== actual.plan.id) return { tipo: 'reemplazo' }
   const union = juntar(actual, llega, de, hoy, elegir)
   return union.conflicto
     ? { tipo: 'conflicto', ...union.conflicto, avisos: union.avisos }

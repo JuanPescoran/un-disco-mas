@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import ejemplo from '../src/datos/ejemplo.json'
-import { aprobar, cambiarPlan, decisionVigente, num, proponerEnPlan, registrarSesion, revisarArchivo, type Archivo } from '../src/nucleo'
-import { quienEnvia, recibir } from '../src/pantalla/importar'
+import { aprobar, cambiarPlan, decisionVigente, nuevoArchivo, num, proponerEnPlan, registrarSesion, revisarArchivo, type Archivo } from '../src/nucleo'
+import { hayAlgoPropio, quienEnvia, recibir } from '../src/pantalla/importar'
 import { aNumero, enPalabras, lineasDelPlan } from '../src/pantalla/texto'
 
 const hoy = '2026-12-28'
@@ -46,6 +46,13 @@ describe('importar en pantalla', () => {
     const ajeno = { ...base, plan: { ...base.plan, id: 'otro' } }
     expect(abrir(base, ajeno, 'entrenador').tipo).toBe('reemplazo')
     expect(recibir(base, ajeno, { de: 'entrenador', hoy, intacto: true }).tipo).toBe('listo')
+  })
+
+  it('un ejemplo ya usado también pide confirmar; uno intacto o un plan vacío, no', () => {
+    const usado = { ...anotar(base), ejemplo: true }
+    expect(abrir(usado, { ...base, plan: { ...base.plan, id: 'otro' } }, 'entrenador').tipo).toBe('reemplazo')
+    expect([hayAlgoPropio(usado, false), hayAlgoPropio(usado, true), hayAlgoPropio(nuevoArchivo('p', 'Mi plan'), false)])
+      .toEqual([true, false, false])
   })
 
   it('tras aprobar sigue valiendo la decisión aunque la propuesta recalculada diga otra cosa', () => {
