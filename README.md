@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/JuanPescoran/un-disco-mas/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanPescoran/un-disco-mas/actions/workflows/ci.yml)
 
+> **Cerrado el 31 de diciembre de 2026.** Se midió con 3,390 sesiones reales de 38 personas. En las 2,875 en que propone una carga, el 82 % de las veces es la misma que «si completaste todo, sube un salto». Donde difiere, acierta tanto como esa regla: 256 a 255. **No lo uses para entrenar:** quedan errores conocidos, algunos con el aviso de dolor, en [el borrador que no se fusionó](https://github.com/JuanPescoran/un-disco-mas/pull/1). El código queda como referencia; [el detalle](docs/decisiones.md#por-qué-se-cerró).
+
 Propone la próxima carga de cada ejercicio, con su motivo y sus datos, para un entrenador de fuerza con pocos alumnos adultos y sanos; nada cambia hasta que el entrenador aprueba o corrige.
 
 ![La barra cargada en el gimnasio, con la propuesta de 62.5 kg por aprobar](docs/captura.png)

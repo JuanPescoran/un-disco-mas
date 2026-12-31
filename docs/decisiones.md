@@ -62,3 +62,9 @@
 
 ## Números y mensajes
 - **Qué:** punto decimal y coma de miles; los mensajes dicen «Sesión 3, serie 2» en vez de la ruta interna, que queda en `ErrorDeEntrada.dato`. **Por qué:** así se escribe en el Perú y así se entiende. **Descartado:** traducir los mensajes solo en la pantalla.
+
+## Por qué se cerró
+
+La regla se escribió antes de medir: acertar 1.5 veces lo que ya se puede hacer gratis, o fallar un tercio menos, y que no exista ya. Se midió con 3,390 sesiones reales de 38 personas. En las 2,875 en que propone una carga, el 82 % de las veces es la misma que «si completaste todo, sube un salto». Donde difiere, acierta tanto como esa regla: 256 a 255. **No lo uses para entrenar:** quedan errores conocidos, algunos con el aviso de dolor, en [el borrador que no se fusionó](https://github.com/JuanPescoran/un-disco-mas/pull/1).
+
+Registros publicados por sus dueños en GitHub; solo se guardan los totales. También se midió compartir la barra entre dos o tres personas: el mejor acomodo mueve 5 % y 15 % menos discos que dejar puesto lo común, y ya hay calculadoras gratis que lo hacen. Una sola corrida.
