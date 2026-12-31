@@ -153,7 +153,7 @@ export type Union =
 function elegirPlan(propio: Plan, recibido: Plan): Plan | null {
   if (contenido(propio) === contenido(recibido)) {
     const [mayor, menor] = recibido.revision > propio.revision ? [recibido, propio] : [propio, recibido]
-    return conAnteriores(mayor, menor.anteriores)
+    return conAnteriores(mayor, mayor.revision === menor.revision ? menor.anteriores : [...menor.anteriores, huella(menor)])
   }
   if (recibido.anteriores.includes(huella(propio))) return recibido
   return propio.anteriores.includes(huella(recibido)) ? propio : null
