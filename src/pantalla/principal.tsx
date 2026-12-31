@@ -166,7 +166,7 @@ function Aplicacion({ inicial }: { inicial: Archivo }) {
         <div className={`escenario ${vista}`}>
           <h1>
             {vista === 'entrenador' ? '¿Cuánto le pongo hoy?' : 'Hoy te toca esto'}
-            <small>{archivo.plan.nombre}</small>
+            {!archivo.ejemplo && <small>{archivo.plan.nombre}</small>}
           </h1>
           {ejercicio ? (
             <>
