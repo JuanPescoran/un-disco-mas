@@ -1,11 +1,12 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import ejemplo from '../src/datos/ejemplo.json'
-import { AVISO_DOLOR, decisionVigente, proponerEnPlan, aprobar, registrarSesion, revisarArchivo, type Archivo } from '../src/nucleo'
+import { AVISO_DOLOR, DISCOS_COMUNES, decisionVigente, proponerEnPlan, aprobar, registrarSesion, revisarArchivo, type Archivo } from '../src/nucleo'
 import { Alumno } from '../src/pantalla/Alumno'
 import { Cruce } from '../src/pantalla/Cruce'
 import { Porque } from '../src/pantalla/Detalle'
 import { Entrenador } from '../src/pantalla/Entrenador'
+import { Plan } from '../src/pantalla/Plan'
 
 const hoy = '2026-12-28'
 const base = revisarArchivo(ejemplo)
@@ -47,6 +48,13 @@ describe('lo que la persona ve', () => {
       <Alumno archivo={base} ejercicio={sentadilla} aviso={AVISO_DOLOR} hoy={hoy} cambiar={nada} />,
     )
     expect(html).toContain(AVISO_DOLOR)
+  })
+
+  it('el plan deja anotar todo disco que la propuesta puede pedir, y su nombre y sus días', () => {
+    const html = renderToStaticMarkup(<Plan archivo={base} ejercicio={sentadilla} cambiar={nada} />)
+    for (const peso of DISCOS_COMUNES) expect(html).toContain(`name="disco-${peso}"`)
+    expect(html).toMatch(/name="plan"[^>]*value="[^"]+"/)
+    expect(html).toMatch(/name="maximos"[^>]*value="14"/)
   })
 
   it('en un cruce solo lista lo que no coincide', () => {

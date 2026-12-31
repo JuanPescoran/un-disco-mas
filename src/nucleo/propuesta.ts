@@ -28,7 +28,8 @@ const REGLAS = {
   sinMenor: { id: 'sin-carga-menor', texto: 'No se puede bajar con esa barra y esos discos.', origen: DISENO },
 } satisfies Record<string, Regla>
 
-const DISCOS_COMUNES = [0.25, 0.5, 1, 1.25, 2.5, 5, 10, 15, 20, 25]
+/** Los pesos que se consiguen en cualquier tienda; de aquí sale el disco que se sugiere comprar. */
+export const DISCOS_COMUNES = [0.25, 0.5, 1, 1.25, 2.5, 5, 10, 15, 20, 25]
 
 function hechas(s: Sesion): number[] {
   return s.repeticiones.slice(0, s.pedido.series)
