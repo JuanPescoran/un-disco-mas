@@ -23,9 +23,11 @@ export function proponerEnPlan(archivo: Archivo, ejercicioId: string, hoy: strin
   return proponer(buscar(archivo, ejercicioId), archivo.sesiones, hoy, archivo.plan.umbrales)
 }
 
+const PAUSAS = ['ausencia-corta', 'ausencia-larga']
+
 /**
  * La decisión del entrenador que todavía vale para este ejercicio, o null si hay una propuesta por revisar.
- * Con `hoy` no se miran las sesiones con fecha posterior.
+ * Con `hoy` no se miran las sesiones con fecha posterior, y una pausa que empezó después de decidir se vuelve a revisar.
  */
 export function decisionVigente(archivo: Archivo, ejercicioId: string, hoy?: string): Decision | null {
   const { cargaActual } = buscar(archivo, ejercicioId)
@@ -33,7 +35,10 @@ export function decisionVigente(archivo: Archivo, ejercicioId: string, hoy?: str
   const actual = base(archivo, ejercicioId, hoy)
   const igual = ultima && ultima.carga === cargaActual
     && ultima.sesionBase?.fecha === actual?.fecha && ultima.sesionBase?.version === actual?.version
-  return igual ? ultima : null
+  if (!igual) return null
+  if (hoy === undefined) return ultima
+  const { regla } = proponerEnPlan(archivo, ejercicioId, hoy)
+  return PAUSAS.includes(regla.id) && regla.id !== ultima.regla ? null : ultima
 }
 
 function anotar(archivo: Archivo, vista: Propuesta, hoy: string, carga: number, motivo: string | null): Archivo {
