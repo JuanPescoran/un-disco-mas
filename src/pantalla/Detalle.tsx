@@ -76,8 +76,8 @@ export function Historial({ archivo, ejercicio, hoy }: Props) {
         <h2 id="t-decisiones">Decisiones del entrenador</h2>
         {decisiones.length === 0 && <p>Ninguna todavía.</p>}
         <ol className="decisiones">
-          {decisiones.map((d) => (
-            <li key={d.numero}>
+          {decisiones.map((d, i) => (
+            <li key={decisiones.length - i}>
               <strong>{fechaCorta(d.fecha)}: {d.tipo === 'APROBADA' ? 'aprobó' : 'corrigió a'} {num(d.carga)} kg</strong>
               <span>{d.motivoCorreccion ?? enPalabras(d.motivoPropuesta)}</span>
             </li>

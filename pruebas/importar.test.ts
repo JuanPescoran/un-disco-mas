@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import ejemplo from '../src/datos/ejemplo.json'
-import { aprobar, cambiarPlan, decisionVigente, num, proponerEnPlan, registrarSesion, revisarArchivo, type Archivo } from '../src/nucleo'
-import { quienEnvia, recibir } from '../src/pantalla/importar'
-import { aNumero, enPalabras, lineasDelPlan } from '../src/pantalla/texto'
+import { aprobar, cambiarPlan, decisionVigente, nuevoArchivo, num, proponerEnPlan, registrarSesion, revisarArchivo, type Archivo } from '../src/nucleo'
+import { hayAlgoPropio, quienEnvia, recibir } from '../src/pantalla/importar'
+import { aNumero, enPalabras, lineasDelPlan, nombreDeArchivo } from '../src/pantalla/texto'
 
 const hoy = '2026-12-28'
 const base = { ...revisarArchivo(ejemplo), ejemplo: false }
@@ -48,6 +48,13 @@ describe('importar en pantalla', () => {
     expect(recibir(base, ajeno, { de: 'entrenador', hoy, intacto: true }).tipo).toBe('listo')
   })
 
+  it('un ejemplo ya usado también pide confirmar; uno intacto o un plan vacío, no', () => {
+    const usado = { ...anotar(base), ejemplo: true }
+    expect(abrir(usado, { ...base, plan: { ...base.plan, id: 'otro' } }, 'entrenador').tipo).toBe('reemplazo')
+    expect([hayAlgoPropio(usado, false), hayAlgoPropio(usado, true), hayAlgoPropio(nuevoArchivo('p', 'Mi plan'), false)])
+      .toEqual([true, false, false])
+  })
+
   it('tras aprobar sigue valiendo la decisión aunque la propuesta recalculada diga otra cosa', () => {
     const despues = aprobar(base, proponerEnPlan(base, 'sentadilla', hoy), hoy)
     expect(decisionVigente(despues, 'sentadilla', hoy)?.motivoPropuesta).toContain('sube a')
@@ -57,6 +64,11 @@ describe('importar en pantalla', () => {
 describe('texto de la pantalla', () => {
   it('dice las fechas como se hablan', () => {
     expect(enPalabras('Se anotó dolor el 2026-12-26.')).toBe('Se anotó dolor el 26 dic.')
+  })
+
+  it('el archivo lleva el nombre del plan, para no mandar el de un alumno a otro', () => {
+    expect(nombreDeArchivo('José Ñahui / lunes', hoy)).toBe('un-disco-mas-jose-nahui-lunes-2026-12-28.json')
+    expect(nombreDeArchivo('💪', hoy)).toBe('un-disco-mas-2026-12-28.json')
   })
 
   it('lee punto decimal y coma de miles', () => {

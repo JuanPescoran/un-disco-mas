@@ -1,8 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { cambiarPlan, num, type Archivo, type Ejercicio } from '../nucleo'
+import { cambiarPlan, DISCOS_COMUNES, num, type Archivo, type Ejercicio } from '../nucleo'
 import { aNumero } from './texto'
-
-const PESOS = [25, 20, 15, 10, 5, 2.5, 1.25, 0.5]
 
 interface Props {
   archivo: Archivo
@@ -13,7 +11,7 @@ interface Props {
 export function Plan({ archivo, ejercicio, cambiar }: Props) {
   const [error, setError] = useState('')
   const lleno = archivo.plan.ejercicios
-  const pesos = [...new Set([...PESOS, ...(ejercicio?.discos.map((d) => d.peso) ?? [])])].sort((a, b) => b - a)
+  const pesos = [...new Set([...DISCOS_COMUNES, ...(ejercicio?.discos.map((d) => d.peso) ?? [])])].sort((a, b) => b - a)
 
   const intentar = (hacer: () => void) => {
     try {
@@ -52,7 +50,7 @@ export function Plan({ archivo, ejercicio, cambiar }: Props) {
   )
 
   return (
-    <form key={`${ejercicio?.id}-${archivo.plan.revision}`} onSubmit={guardar} noValidate>
+    <form key={JSON.stringify(ejercicio)} onSubmit={guardar} noValidate>
       <label>Ejercicio<input name="nombre" defaultValue={ejercicio?.nombre} maxLength={80} /></label>
       <div className="rejilla">
         {campo('series', 'Series', ejercicio?.series ?? 3)}
@@ -67,7 +65,7 @@ export function Plan({ archivo, ejercicio, cambiar }: Props) {
           {pesos.map((peso) => (
             <label key={peso}>{num(peso)} kg
               <input name={`disco-${peso}`} inputMode="numeric"
-                defaultValue={ejercicio ? (ejercicio.discos.find((d) => d.peso === peso)?.pares ?? 0) : (peso >= 1 ? 1 : 0)} />
+                defaultValue={ejercicio ? (ejercicio.discos.find((d) => d.peso === peso)?.pares ?? 0) : (peso >= 1.25 ? 1 : 0)} />
             </label>
           ))}
         </div>
@@ -77,12 +75,42 @@ export function Plan({ archivo, ejercicio, cambiar }: Props) {
         <button type="submit" className="principal" value="guardar">{ejercicio ? 'Guardar cambios' : 'Agregar ejercicio'}</button>
         {ejercicio && <button type="submit" value="nuevo">Guardar como otro</button>}
         {ejercicio && (
-          <button type="button" onClick={() => intentar(() => cambiar(
-            cambiarPlan(archivo, { ejercicios: lleno.filter((x) => x.id !== ejercicio.id) }), `Quitado: ${ejercicio.nombre}.`))}>
+          <button type="button" onClick={() => window.confirm(`Vas a quitar ${ejercicio.nombre} del plan y su historial dejará de verse. ¿Seguir?`)
+            && intentar(() => cambiar(
+              cambiarPlan(archivo, { ejercicios: lleno.filter((x) => x.id !== ejercicio.id) }), `Quitado: ${ejercicio.nombre}.`))}>
             Quitar
           </button>
         )}
       </div>
+    </form>
+  )
+}
+
+export function DatosDelPlan({ archivo, cambiar }: Pick<Props, 'archivo' | 'cambiar'>) {
+  const [error, setError] = useState('')
+  const { nombre, umbrales } = archivo.plan
+  const guardar = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const f = new FormData(e.currentTarget)
+    try {
+      cambiar(cambiarPlan(archivo, {
+        nombre: String(f.get('plan')).trim(),
+        umbrales: { diasParaRepetir: aNumero(String(f.get('repetir'))), diasMaximos: aNumero(String(f.get('maximos'))) },
+      }), 'Datos del plan guardados.')
+    } catch (err) {
+      setError((err as Error).message)
+    }
+  }
+
+  return (
+    <form onSubmit={guardar} noValidate>
+      <label>De quién es el plan<input name="plan" defaultValue={nombre} maxLength={80} /></label>
+      <div className="rejilla">
+        <label>Repetir tras una pausa de (días)<input name="repetir" defaultValue={umbrales.diasParaRepetir} inputMode="numeric" /></label>
+        <label>Decides tú pasados (días)<input name="maximos" defaultValue={umbrales.diasMaximos} inputMode="numeric" /></label>
+      </div>
+      {error && <p className="alerta" role="alert">{error}</p>}
+      <button type="submit">Guardar datos del plan</button>
     </form>
   )
 }

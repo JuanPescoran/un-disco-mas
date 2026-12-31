@@ -18,6 +18,12 @@ export function aNumero(texto: string): number {
   return Number(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(limpio) ? limpio.replaceAll(',', '') : limpio.replace(',', '.'))
 }
 
+/** Nombre del archivo que se exporta. Lleva el del plan, porque quien entrena a varios exporta uno por alumno. */
+export function nombreDeArchivo(plan: string, hoy: string): string {
+  const corto = plan.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/[a-z0-9]+/g)?.join('-').slice(0, 40)
+  return `${['un-disco-mas', corto, hoy].filter(Boolean).join('-')}.json`
+}
+
 /** Un plan en líneas que una persona puede comparar. */
 export function lineasDelPlan(plan: Plan): string[] {
   return [

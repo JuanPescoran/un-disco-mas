@@ -28,6 +28,26 @@ export function intacto(): boolean {
   return localStorage.getItem(CLAVE) === null
 }
 
+/** Cierto si otra pestaña de este equipo guardó o borró el plan. */
+export function vieneDeOtraPestana({ key }: StorageEvent): boolean {
+  return key === CLAVE || key === null
+}
+
+/** Lee algo que no es el plan, como lo que está a medio anotar. Si el equipo no deja, es como si no hubiera nada. */
+export function recordado(llave: string): string | null {
+  try {
+    return localStorage.getItem(llave)
+  } catch {
+    return null
+  }
+}
+
+export function recordar(llave: string, valor: string): void {
+  try {
+    localStorage.setItem(llave, valor)
+  } catch { /* sigue en la pantalla mientras esté abierta */ }
+}
+
 export function olvidar(): void {
   localStorage.removeItem(CLAVE)
 }

@@ -87,6 +87,21 @@ def recorrer(navegador, base, ancho, alto, capturas):
         anotar.click()
     expect(pagina.get_by_role('status')).to_contain_text('8-8-8')
 
+    pagina.get_by_role('button', name='Corregir lo de hoy').click()
+    pagina.get_by_label('Me dolió').check()
+    sin_desborde('corregir')
+    pagina.get_by_role('button', name='Guardar sesión').click()
+    expect(pagina.locator('.historial li').first).to_contain_text('8-8-8 dolor')
+
+    otra = contexto.new_page()
+    otra.goto(base)
+    otra.get_by_role('button', name='Press de banca').click()
+    otra.get_by_label('Me dolió').check()
+    otra.get_by_role('button', name='8', exact=True).click()
+    otra.get_by_role('button', name='Anotar serie 1: 8').click()
+    expect(pagina.get_by_role('status')).to_contain_text('otra pestaña')
+    otra.close()
+
     pagina.get_by_role('button', name='Remo con barra').click()
     pagina.get_by_role('button', name='Entrenador', exact=True).click()
     expect(pagina.get_by_role('alert').first).to_contain_text('profesional de salud')
@@ -97,6 +112,7 @@ def recorrer(navegador, base, ancho, alto, capturas):
         pagina.get_by_role('button', name='Exportar archivo').click()
     exportado = json.loads(pathlib.Path(bajada.value.path()).read_text(encoding='utf-8'))
     assert exportado['formato'] == 'un-disco-mas'
+    assert 'ejemplo-inventado' in bajada.value.suggested_filename
     selector = pagina.locator('input[type=file]')
     selector.set_input_files({'name': 'malo.json', 'mimeType': 'application/json', 'buffer': b'{'})
     expect(pagina.get_by_role('alert').filter(has_text='dañado')).to_be_visible()
@@ -113,6 +129,7 @@ def recorrer(navegador, base, ancho, alto, capturas):
     cruzado = json.loads(json.dumps(exportado))
     cruzado['plan']['ejercicios'][0]['cargaActual'] = 65
     cruzado['plan']['anteriores'] = []
+    cruzado['decisiones'].append({**cruzado['decisiones'][-1], 'motivoCorreccion': 'desde el otro equipo'})
     with pagina.expect_file_chooser() as elector:
         pagina.get_by_role('button', name='Importar de mi otro equipo').click()
     elector.value.set_files({'name': 'otro.json', 'mimeType': 'application/json', 'buffer': json.dumps(cruzado).encode()})
@@ -122,15 +139,34 @@ def recorrer(navegador, base, ancho, alto, capturas):
     foto('cruce')
     cruce.get_by_role('button', name='Usar el del archivo').click()
     expect(pagina.get_by_role('status')).to_contain_text('Quedó el plan del archivo')
+    pagina.get_by_role('navigation').get_by_role('button', name='Sentadilla').click()
+    pagina.get_by_role('button', name='Decidir la carga').click()
+    pagina.get_by_label('Motivo').fill('Después de juntar')
+    pagina.get_by_role('button', name='Guardar mi carga').click()
+    expect(pagina.locator('.decisiones li').first).to_contain_text('Después de juntar')
+    expect(pagina.get_by_text('desde el otro equipo')).to_have_count(1)
 
     pagina.on('dialog', lambda d: d.accept())
+    pagina.locator('summary').click()
+    with pagina.expect_event('dialog') as pregunta:
+        pagina.get_by_role('button', name='Quitar').click()
+    assert 'Vas a quitar' in pregunta.value.message
     pagina.get_by_role('button', name='Empezar mi plan').click()
     expect(pagina.get_by_text('La barra está vacía')).to_be_visible()
     pagina.get_by_label('Ejercicio', exact=True).fill('Sentadilla frontal')
+    pagina.get_by_label('Reps mínimas').fill('1')
+    pagina.get_by_label('Reps máximas').fill('5')
+    pagina.get_by_label('De quién es el plan').fill('Ana')
     pagina.get_by_role('button', name='Agregar ejercicio').click()
     expect(pagina.get_by_role('status')).to_contain_text('Plan guardado')
+    pagina.locator('summary').click()
+    pagina.get_by_role('button', name='Guardar datos del plan').click()
+    expect(pagina.get_by_role('heading', level=1)).to_contain_text('Ana')
     sin_desborde('plan')
     foto('plan')
+    pagina.get_by_role('button', name='Alumno', exact=True).click()
+    pagina.get_by_label('Otra').press_sequentially('12')
+    expect(pagina.get_by_role('button', name='Anotar serie 1: 12')).to_be_visible()
 
     pagina.evaluate('navigator.serviceWorker.ready')
     pagina.wait_for_function('navigator.serviceWorker.controller !== null')
@@ -138,9 +174,17 @@ def recorrer(navegador, base, ancho, alto, capturas):
     pagina.reload()
     quieta(pagina)
     expect(pagina.get_by_role('button', name='Sentadilla frontal', exact=True)).to_be_visible()
+    expect(pagina.get_by_role('button', name='Alumno', exact=True)).to_have_attribute('aria-pressed', 'true')
 
     alumno = navegador.new_context(viewport={'width': ancho, 'height': alto}).new_page()
     alumno.goto(base)
+    quieta(alumno)
+    alumno.evaluate('''() => {
+      const lienzo = document.querySelector('canvas'), graficos = lienzo.getContext('webgl2').getExtension('WEBGL_lose_context')
+      lienzo.addEventListener('webglcontextlost', () => { lienzo.dataset.quieto = 'perdido'; setTimeout(() => graficos.restoreContext(), 50) })
+      graficos.loseContext() }''')
+    alumno.wait_for_selector('canvas[data-quieto="perdido"]')
+    quieta(alumno)
     alumno.get_by_role('button', name='Alumno', exact=True).click()
     with alumno.expect_file_chooser() as elector:
         alumno.get_by_role('button', name='Importar lo de mi entrenador').click()

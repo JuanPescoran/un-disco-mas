@@ -75,6 +75,28 @@ describe('decisiones', () => {
   })
 })
 
+describe('pausas después de decidir', () => {
+  const a = con(plan(), '2026-03-09', [8, 8, 8])
+  const aprobado = aprobar(a, proponerEnPlan(a, 'sentadilla', hoy), hoy)
+  const vale = (x: Archivo, dia: string) => decisionVigente(x, 'sentadilla', dia)
+
+  it('una pausa vuelve a pedir decisión aunque la carga ya estuviera aprobada', () => {
+    expect(vale(aprobado, '2026-03-16')?.carga).toBe(62.5)
+    expect(vale(aprobado, '2026-03-17')).toBeNull()
+    expect(proponerEnPlan(aprobado, 'sentadilla', '2026-03-17')).toMatchObject({ accion: 'REPETIR', carga: 60 })
+    expect(vale(aprobado, '2026-04-10')).toBeNull()
+    expect(proponerEnPlan(aprobado, 'sentadilla', '2026-04-10').accion).toBe('DECIDE_EL_ENTRENADOR')
+  })
+
+  it('lo decidido durante la pausa vale hasta que la pausa pasa a ser larga', () => {
+    const vuelta = aprobar(aprobado, proponerEnPlan(aprobado, 'sentadilla', '2026-03-17'), '2026-03-17')
+    expect(vale(vuelta, '2026-03-20')?.carga).toBe(60)
+    expect(vale(vuelta, '2026-03-24')).toBeNull()
+    const larga = corregir(vuelta, proponerEnPlan(vuelta, 'sentadilla', '2026-03-24'), '2026-03-24', 50, 'Vuelve de viaje')
+    expect(vale(larga, '2026-04-30')?.carga).toBe(50)
+  })
+})
+
 describe('archivos', () => {
   it('va y vuelve sin perder nada', () => {
     const a = con(plan(), '2026-03-09', [8, 8, 8])
@@ -141,6 +163,14 @@ describe('archivos', () => {
     expect(cargas(suyo)).toEqual([60, 60, 62.5])
     expect(delEntrenador(mio, dos).archivo!.plan).toEqual(mio.plan)
     expect(delEntrenador(suyo, uno).archivo!.plan).toEqual(suyo.plan)
+  })
+
+  it('al juntar dos planes iguales con distinta revisión, los dos quedan como anteriores', () => {
+    const carga = (a: Archivo, cargaActual: number) => cambiarPlan(a, { ejercicios: [ejercicio({ cargaActual })] })
+    const corto = carga(plan(), 62.5)
+    const largo = carga(carga(plan(), 65), 62.5)
+    const nuevo = carga(delEntrenador(corto, largo).archivo!, 70)
+    expect(delEntrenador(corto, nuevo).archivo?.plan.ejercicios[0]!.cargaActual).toBe(70)
   })
 
   it('con tres archivos el orden no decide si hay conflicto', () => {
