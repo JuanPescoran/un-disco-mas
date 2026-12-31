@@ -740,7 +740,7 @@
       "motivoCorreccion": null,
       "accionPropuesta": "SUBIR",
       "cargaPropuesta": 60,
-      "motivoPropuesta": "Con 57,5 kg hizo 8-8-8: sube a 60 kg (+4,3 %).",
+      "motivoPropuesta": "Con 57.5 kg hizo 8-8-8: sube a 60 kg (+4.3 %).",
       "regla": "subir",
       "sesionBase": {
         "fecha": "2026-12-07",

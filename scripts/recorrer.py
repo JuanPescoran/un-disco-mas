@@ -130,6 +130,7 @@ def recorrer(navegador, base, ancho, alto, capturas):
     cruzado = json.loads(json.dumps(exportado))
     cruzado['plan']['ejercicios'][0]['cargaActual'] = 65
     cruzado['plan']['anteriores'] = []
+    cruzado['decisiones'].append({**cruzado['decisiones'][-1], 'motivoCorreccion': 'desde el otro equipo'})
     with pagina.expect_file_chooser() as elector:
         pagina.get_by_role('button', name='Importar de mi otro equipo').click()
     elector.value.set_files({'name': 'otro.json', 'mimeType': 'application/json', 'buffer': json.dumps(cruzado).encode()})
@@ -139,6 +140,13 @@ def recorrer(navegador, base, ancho, alto, capturas):
     foto('cruce')
     cruce.get_by_role('button', name='Usar el del archivo').click()
     expect(pagina.get_by_role('status')).to_contain_text('Quedó el plan del archivo')
+    pagina.get_by_role('navigation').get_by_role('button', name='Sentadilla').click()
+    expect(pagina.locator('.decisiones')).to_contain_text('desde el otro equipo')
+    pagina.get_by_role('button', name='Decidir la carga').click()
+    pagina.get_by_label('Motivo').fill('Después de juntar')
+    pagina.get_by_role('button', name='Guardar mi carga').click()
+    expect(pagina.locator('.decisiones li').first).to_contain_text('Después de juntar')
+    expect(pagina.get_by_text('desde el otro equipo')).to_have_count(1)
 
     pagina.on('dialog', lambda d: d.accept())
     pagina.get_by_role('button', name='Empezar mi plan').click()
